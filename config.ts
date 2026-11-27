@@ -16,6 +16,28 @@ function env(name: string, fallback: string): string {
   return v === undefined || v === "" ? fallback : v;
 }
 
+/**
+ * Parses `GA_MP_CONFIG` — a JSON object mapping each flavor's Firebase app id
+ * (GOOGLE_APP_ID, forwarded by the app) to its GA4 Measurement Protocol
+ * `api_secret`. The secrets live only in the environment, never in the repo.
+ *
+ *   GA_MP_CONFIG='{"1:111:android:aaa":"<secret>","1:111:ios:bbb":"<secret>"}'
+ */
+function parseGaSecrets(raw: string | undefined): Record<string, string> {
+  if (!raw || raw.trim() === "") return {};
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const out: Record<string, string> = {};
+    for (const [appId, secret] of Object.entries(parsed)) {
+      if (typeof secret === "string" && secret.trim() !== "") out[appId] = secret;
+    }
+    return out;
+  } catch {
+    console.error("[ga] GA_MP_CONFIG is not valid JSON — GA Measurement Protocol disabled");
+    return {};
+  }
+}
+
 const nodeEnv = process.env.NODE_ENV ?? "production";
 
 export const config = {
@@ -29,6 +51,21 @@ export const config = {
     enabled: env("USAGE_LOGGING", "false") === "true",
     databaseUrl: process.env.DATABASE_URL ?? "",
     hashSalt: env("USAGE_HASH_SALT", "mob-ask-ai"),
+  },
+
+  /**
+   * Google Analytics 4 — server-side Measurement Protocol. Sends a small set of
+   * BUSINESS events (bug/suggestion reports, conversation start, chat-driven
+   * writes) into the SAME GA4 stream the app reports to, per flavor. Diagnostic
+   * chat-quality / token-usage data is NOT sent here — that is `usage` above.
+   */
+  ga: {
+    /** Master switch. On by default, but no-ops unless `secrets` has entries. */
+    enabled: env("GA_MP_ENABLED", "true") === "true",
+    /** Route to the MP debug endpoint and log validationMessages (dev only). */
+    debug: env("GA_MP_DEBUG", "false") === "true",
+    /** firebase_app_id → api_secret, per flavor. From `GA_MP_CONFIG` (JSON). */
+    secrets: parseGaSecrets(process.env.GA_MP_CONFIG),
   },
 
   /** Text chat (`POST /chat`). */
