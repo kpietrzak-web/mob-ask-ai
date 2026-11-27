@@ -8,6 +8,7 @@ import type { ApiContext } from "./tools/types";
 import { getAvailableActions, isValidBuildCode, isOutdated, getMissingFeatures, parseBuildCode, FALLBACK_BUILD, LATEST_BUILD } from "./actionVersioning";
 import { devLog, devWarn } from "./logger";
 import { recordUsage, computeChatCost, actionCategories, hashRef, newId } from "./usage";
+import { trackGaEvent, type GaIdentity, type GaParams } from "./analytics";
 
 /** True if any tool call was invoked with `actionType: "direct"`. Reads only the flag, never stores args. */
 function hasDirectAction(calls: ResponseFunctionToolCall[]): boolean {
@@ -60,7 +61,19 @@ export async function chatHandler(req: Request, res: Response) {
     action: (event: object) => res.write(`event: action\ndata: ${JSON.stringify(event)}\n\n`),
     done:   ()              => res.write(`event: done\ndata: [DONE]\n\n`),
   };
-  const ctx: ApiContext = { token, apiUrl, emit: (event) => {
+
+  // GA4 analytics: identity forwarded by the app, used to send backend business
+  // events into the same GA stream as the app's events (joined by app_instance_id).
+  const platform = (req.headers["x-app-platform"] as string) || "unknown";
+  const gaIdentity: GaIdentity = {
+    firebaseAppId: (req.headers["x-firebase-app-id"] as string) || null,
+    appInstanceId: (req.headers["x-app-instance-id"] as string) || null,
+    userId: null,
+  };
+  const track = (name: string, params: GaParams = {}) =>
+    trackGaEvent(gaIdentity, name, { platform, ...(screenKey ? { screen: screenKey } : {}), ...params });
+
+  const ctx: ApiContext = { token, apiUrl, track, emit: (event) => {
     const e = event as { type?: string; name?: string };
     if (e.type !== "refresh" && e.name && !availableActions.has(e.name)) {
       devWarn(`[version] blocking action '${e.name}' for build=${userBuild}`);
@@ -70,6 +83,12 @@ export async function chatHandler(req: Request, res: Response) {
   }};
 
   const input = toChatHistory(req.body?.messages);
+
+  // A fresh conversation = the client sent only the first user turn (no prior
+  // assistant replies in history). Fire a single `ai_conversation_start`.
+  if (input.length === 1 && (input[0] as { role?: string } | undefined)?.role === "user") {
+    track("conversation_start");
+  }
   const latestUserMessage = input.at(-1) as { content?: unknown } | undefined;
   const screenLog = screenContext.screen ? `| screen: ${JSON.stringify(screenContext)}` : "";
   const buildLog = rawAppVersion

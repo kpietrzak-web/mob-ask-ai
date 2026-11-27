@@ -254,6 +254,8 @@ const createInvoiceTool: ToolDefinition = {
     }
 
     const invoiceId = (body as { invoiceId?: number } | null)?.invoiceId;
+    // Business event: an invoice was issued via chat (confirmed write succeeded).
+    ctx.track?.("create_invoice", { ...(typeof status === "string" ? { status } : {}) });
     return { success: true, invoiceId, number, status, summary };
   },
 };

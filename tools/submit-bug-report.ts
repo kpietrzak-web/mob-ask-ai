@@ -20,6 +20,11 @@ const submitBugReportTool: ToolDefinition = {
   async execute(input, ctx) {
     const { actionType, label } = input as { actionType: string; label?: string };
     ctx.emit({ type: "SUBMIT_BUG_REPORT", actionType, label });
+    // Business event: channel distinguishes an explicit user request from a
+    // proactive suggestion. The in-app form reports the `manual` channel.
+    ctx.track?.("submit_bug_report", {
+      channel: actionType === "direct" ? "chat_user_request" : "chat_suggestion",
+    });
     return { success: true };
   },
 };

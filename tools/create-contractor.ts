@@ -133,6 +133,8 @@ const createContractorTool: ToolDefinition = {
     }
 
     const contractorId = (body as { contractorId?: number } | null)?.contractorId;
+    // Business event: a contractor was created via chat (write succeeded).
+    ctx.track?.("create_contractor", { has_nip: Boolean(nip) });
     return {
       success: true,
       contractorId,
