@@ -1,6 +1,41 @@
 import { buildFilterDescription, getFilterDefinition } from "./filterDefinitions";
+import { AUTOMATION_LEVELS, type AutomationLevel } from "./automationLevels";
 
 export type ScreenContext = Record<string, unknown>;
+
+/**
+ * Automation-level block for the system prompt: the active level's rules, how to react
+ * when a tool is blocked, and how to change the level on explicit user request
+ * (absolute + relative, with clamping at the extremes).
+ */
+function buildAutomationContext(level: AutomationLevel): string {
+  const ordered = [...AUTOMATION_LEVELS].sort((a, b) => a.order - b.order);
+  const ladder = ordered.map((l) => `${l.id} (${l.label})`).join(" → ");
+
+  const lines: string[] = [];
+  lines.push("[POZIOM ASYSTENTA]");
+  lines.push(level.instructions);
+  lines.push(
+    "Gdy narzędzie zwróci wynik z blocked:true i reason:'automation_level' — NIE ponawiaj go. Jeśli pole" +
+      " redirectForm nie jest puste, wywołaj wskazane narzędzie (np. open_income_form / open_contractor_form) z" +
+      " actionType='direct' i zebranymi danymi; jeśli jest puste, krótko poproś użytkownika o ręczne wykonanie." +
+      " Zawsze krótko wyjaśnij, że na bieżącym poziomie nie wykonujesz tej akcji samodzielnie."
+  );
+  lines.push(
+    "ZMIANA POZIOMU AUTOMATYZACJI: poziomy od największej automatyzacji do największej kontroli: " + ladder + "." +
+      ` Aktualny poziom: ${level.id} (${level.label}).` +
+      " Użytkownik może poprosić o zmianę bezwzględnie (konkretny poziom, np. 'włącz maksymalną automatyzację'," +
+      " 'przełącz na więcej kontroli') lub względnie (o jeden krok, np. 'daj mi więcej kontroli', 'trochę więcej" +
+      " automatyzacji'). Dla prośby względnej przesuń o jeden krok od aktualnego poziomu we wskazaną stronę." +
+      " Jeśli jesteś już na skrajnym poziomie i użytkownik prosi o dalej w tę samą stronę — NIE zmieniaj," +
+      " tylko poinformuj, że to już najbardziej skrajny poziom. Zmieniaj poziom WYŁĄCZNIE na wyraźne polecenie" +
+      " użytkownika, NIGDY z własnej inicjatywy; działa to na każdym poziomie, także 'więcej kontroli'." +
+      " Aby zmienić poziom wywołaj set_automation_level z docelowym id. Po zmianie krótko potwierdź aktywny" +
+      " poziom i co oznacza (jedno zdanie). Jeśli prośba jest niejednoznaczna — najpierw dopytaj."
+  );
+
+  return lines.join(" ") + "\n\n";
+}
 
 export function parseScreenContext(raw: string | undefined | null): ScreenContext {
   try { return JSON.parse(raw ?? "{}") ?? {}; }
@@ -83,10 +118,15 @@ function buildVersionContext(ctx: VersionContext): string {
   return lines.join(" ") + "\n\n";
 }
 
-/** System prompt for the text chat (`POST /chat`). Unchanged from the Claude version. */
-export function buildSystemPrompt(screenContext: ScreenContext, versionCtx?: VersionContext): string {
+/** System prompt for the text chat (`POST /chat`). */
+export function buildSystemPrompt(
+  screenContext: ScreenContext,
+  versionCtx?: VersionContext,
+  automationLevel?: AutomationLevel,
+): string {
   return (
     (versionCtx ? buildVersionContext(versionCtx) : "") +
+    (automationLevel ? buildAutomationContext(automationLevel) : "") +
     buildScreenContext(screenContext) +
     `Jesteś asystentem księgowym dla JDG w Polsce. Odpowiadaj zwięźle. Nigdy nie używaj tabel — zamiast nich` +
     ` stosuj listy. Listy kontrahentów, faktur i innych elementów zawsze numeruj, żeby użytkownik mógł się do nich` +

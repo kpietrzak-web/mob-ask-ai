@@ -47,6 +47,12 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   // --- filter actions (requires app to handle SET_FILTERS intent) ---
   set_filters:                  151000,
 
+  // --- assistant automation level change (requires app to handle SET_AUTOMATION_LEVEL intent) ---
+  // Kept at 0 so it is testable on current dev builds. TODO: before shipping to
+  // production, raise to the actual release build that includes the SET_AUTOMATION_LEVEL
+  // handler in the app, so older clients are not offered an action they cannot apply.
+  set_automation_level:         0,
+
   // --- "zrób to za mnie" reply button (requires app to handle `send_message` suggested action; ships in build 150068) ---
   suggest_reply:                150068,
 

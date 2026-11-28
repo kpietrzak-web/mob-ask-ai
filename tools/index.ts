@@ -46,6 +46,7 @@ import showSequencesTool from "./show-sequences";
 import submitBugReportTool from "./submit-bug-report";
 import showKsefTool from "./show-ksef";
 import setFiltersTool from "./set-filters";
+import setAutomationLevelTool from "./set-automation-level";
 import closeVoiceChatTool from "./close-voice-chat";
 
 const registry: Record<string, ToolDefinition> = {
@@ -94,6 +95,8 @@ const registry: Record<string, ToolDefinition> = {
   // UWAGA: dodanie nowego narzędzia wymaga aktualizacji actionVersioning.ts (minVersion)
   // i synchronizacji z aplikacją mobilną: scanner/ios/src/intents/types.ts
   [setFiltersTool.schema.name]: setFiltersTool,
+  // UWAGA: powiązane z aplikacją (scanner/src/intents) i automationLevels.ts
+  [setAutomationLevelTool.schema.name]: setAutomationLevelTool,
   [closeVoiceChatTool.schema.name]: closeVoiceChatTool,
 };
 
