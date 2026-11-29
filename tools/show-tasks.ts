@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "./types";
+import { emitNavigation } from "./actionDispatch";
 
 const showTasksTool: ToolDefinition = {
   schema: {
@@ -11,7 +12,7 @@ const showTasksTool: ToolDefinition = {
     },
   },
   async execute(_input, ctx) {
-    ctx.emit({ type: "SHOW_TASKS", actionType: "direct" });
+    emitNavigation(ctx, { actionId: "show_tasks", type: "SHOW_TASKS", mechanism: "direct" });
     return { success: true };
   },
 };

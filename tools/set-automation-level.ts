@@ -13,6 +13,7 @@
  */
 import type { ToolDefinition } from "./types";
 import { AUTOMATION_LEVELS, isValidAutomationLevelId } from "../automationLevels";
+import { emitChatAction } from "./actionDispatch";
 
 const LEVEL_IDS = AUTOMATION_LEVELS.map((l) => l.id);
 
@@ -47,9 +48,14 @@ const setAutomationLevelTool: ToolDefinition = {
       return { success: false, error: "invalid_level", message: `Nieznany poziom: ${levelId}.`, validLevels: LEVEL_IDS };
     }
 
-    ctx.emit({
+    // Not a config action — it changes a setting, handled specially by the app. Still
+    // emitted with the unified contract so the app has a single code path.
+    emitChatAction(ctx, {
+      mechanism: "direct",
+      executionMode: "self_execute",
+      execution: "app",
+      actionId: "set_automation_level",
       type: "SET_AUTOMATION_LEVEL",
-      actionType: "direct",
       payload: { levelId },
     });
 

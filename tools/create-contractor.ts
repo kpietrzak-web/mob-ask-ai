@@ -1,12 +1,15 @@
-import { apiUrl, type ToolDefinition } from "./types";
+import { apiUrl, type ApiContext, type ToolDefinition } from "./types";
+import { dispatchAction } from "./actionDispatch";
 
 /**
- * Creates a contractor via the accounting API `/contractors` endpoint —
- * the same endpoint the mobile contractor form posts to.
+ * Creates a contractor via the accounting API `/contractors` endpoint — the same endpoint
+ * the mobile contractor form posts to.
  *
- * The model gathers the data (optionally prefilled from GUS via
- * get_company_by_nip) and MUST show the user a summary and get explicit
- * confirmation before calling this tool. The tool performs the write.
+ * The model only gathers the data (optionally prefilled from GUS via get_company_by_nip)
+ * and calls this tool once; the execution mode comes from `chatActions.config.json`
+ * (create_contractor is self_execute on full automation, confirm on balanced,
+ * in_app_redirect on full control). The actual write (`writeContractorFromData`) runs now
+ * for self_execute, or later via /action/execute when the user confirms.
  */
 
 /** Payment methods that keep a payment term (maturity); others clear it (mirrors the app). */
@@ -46,10 +49,11 @@ const createContractorTool: ToolDefinition = {
       " NIP jest wymagany dla polskich firm które nie są osobą fizyczną (privateIndividual=false)." +
       " Gdy dane pochodzą z GUS (get_company_by_nip) przekaż je tutaj 1:1." +
       " Jeśli operacja się powiedzie, zwróci contractorId — użyj go do akcji show_contractor." +
-      " Przy błędzie (error) jasno poinformuj użytkownika i zaproponuj otwarcie formularza (open_contractor_form).",
+      " Przy błędzie (error) jasno poinformuj użytkownika o przyczynie (already_exists / invalid_nip / api_error).",
     input_schema: {
       type: "object",
       properties: {
+        mechanism:         { type: "string", enum: ["direct", "proposal"], description: "'direct' — użytkownik wyraźnie poprosił o dodanie kontrahenta; 'proposal' — proponujesz dodanie (karta do kliknięcia)" },
         name:              { type: "string", description: "Pełna nazwa kontrahenta (wymagane)" },
         shortName:         { type: "string", description: "Skrócona nazwa kontrahenta (wymagane)" },
         nip:               { type: "string", description: "NIP (wymagany dla polskich firm nie będących osobą fizyczną)" },
@@ -83,7 +87,40 @@ const createContractorTool: ToolDefinition = {
     },
   },
   async execute(input, ctx) {
-    const data = input as Record<string, unknown>;
+    const { mechanism, ...data } = input as Record<string, unknown>;
+
+    return dispatchAction(ctx, {
+      actionId: "create_contractor",
+      mechanism: mechanism as string | undefined,
+      // confirm / self_execute: the collected contractor data is also the execute payload.
+      payload: data,
+      // in_app_redirect: the contractor form accepts the same fields as a pre-fill.
+      redirectPayload: data,
+      buildSummary: () => buildContractorSummary(data),
+      serverExecute: () => writeContractorFromData(data, ctx),
+    });
+  },
+};
+
+/** Trimmed view of the contractor used in the confirm bottom sheet. */
+function buildContractorSummary(data: Record<string, unknown>): Record<string, unknown> {
+  const address = (data.address as Record<string, unknown> | undefined) ?? {};
+
+  return {
+    name: data.name,
+    shortName: data.shortName,
+    nip: data.nip,
+    email: data.email,
+    phoneNumber: data.phoneNumber,
+    paymentMethod: data.paymentMethod,
+    maturity: data.maturity,
+    splitPayment: data.splitPayment,
+    address,
+  };
+}
+
+/** Writes the contractor to the accounting backend. Runs now (self_execute) or on confirm. */
+export async function writeContractorFromData(data: Record<string, unknown>, ctx: ApiContext): Promise<unknown> {
     const paymentMethod = (data.paymentMethod as string) ?? "cash";
     const nip = data.nip ? String(data.nip).replace(/[\s-]/g, "") : "";
 
@@ -142,7 +179,6 @@ const createContractorTool: ToolDefinition = {
       shortName: data.shortName,
       nip: nip || undefined,
     };
-  },
-};
+}
 
 export default createContractorTool;

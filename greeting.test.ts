@@ -34,12 +34,13 @@ describe("GREETING_TOOL_NAMES", () => {
     assert.ok(GREETING_TOOL_NAMES.has("get_user_info"));
     assert.ok(GREETING_TOOL_NAMES.has("get_invoices"));
     assert.ok(GREETING_TOOL_NAMES.has("get_close_month_status"));
-    assert.ok(GREETING_TOOL_NAMES.has("open_income_form"));
+    // The greeting only ever proposes (mechanism "proposal"); create_invoice with no
+    // automation level resolves to in_app_redirect, so it can only open the form.
+    assert.ok(GREETING_TOOL_NAMES.has("create_invoice"));
     assert.ok(GREETING_TOOL_NAMES.has("approve_month"));
   });
 
-  it("never exposes mutating or send actions", () => {
-    assert.ok(!GREETING_TOOL_NAMES.has("create_invoice"));
+  it("never exposes send or accounting actions", () => {
     assert.ok(!GREETING_TOOL_NAMES.has("send_invoice"));
     assert.ok(!GREETING_TOOL_NAMES.has("create_contractor"));
     assert.ok(!GREETING_TOOL_NAMES.has("mark_invoice_as_accounted"));

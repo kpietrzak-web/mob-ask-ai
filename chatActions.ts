@@ -72,6 +72,8 @@ export interface ChatActionEvent {
   kind: "chat_action";
   mechanism: ActionMechanism;
   executionMode: ExecutionMode;
+  /** Where a `self_execute` / `confirm` action is performed (`server` write vs `app` intent). */
+  execution: ActionExecution;
   /** Canonical action id — a key of `chatActions.config.json`. */
   actionId: string;
   /** Where the app should route it: the intent type (or the redirect emit type). */
@@ -173,19 +175,15 @@ export function resolveExecutionMode(actionId: string, level: AutomationLevel): 
 }
 
 /**
- * Validates that every action-emitting tool has a config entry and vice versa. Called at
- * startup from `index.ts` so a new action without a config entry (or a stale config entry
- * without a tool) is caught immediately, not at request time.
+ * Validates (at startup) that every configured action maps to a real tool, so a config
+ * entry whose tool was renamed/removed fails loudly on boot. The reverse direction — a new
+ * action tool without a config entry — is caught by `dispatchAction`, which throws the
+ * first time such an action is dispatched.
  */
-export function validateActionRegistry(actionToolNames: string[]): void {
-  const tools = new Set(actionToolNames);
-  const missingConfig = actionToolNames.filter((name) => !isConfiguredAction(name));
+export function validateActionRegistry(allToolNames: string[]): void {
+  const tools = new Set(allToolNames);
   const missingTool = CONFIGURED_ACTION_IDS.filter((id) => !tools.has(id));
-  if (missingConfig.length || missingTool.length) {
-    throw new Error(
-      "[chatActions] config / tool registry out of sync." +
-        (missingConfig.length ? ` Tools without a config entry: ${missingConfig.join(", ")}.` : "") +
-        (missingTool.length ? ` Config entries without a tool: ${missingTool.join(", ")}.` : ""),
-    );
+  if (missingTool.length) {
+    throw new Error(`[chatActions] config entries without a matching tool: ${missingTool.join(", ")}.`);
   }
 }

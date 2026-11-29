@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "./types";
+import { emitNavigation } from "./actionDispatch";
 
 const showKsefTool: ToolDefinition = {
   schema: {
@@ -13,7 +14,7 @@ const showKsefTool: ToolDefinition = {
     },
   },
   async execute(_input, ctx) {
-    ctx.emit({ type: "SHOW_KSEF", actionType: "direct" });
+    emitNavigation(ctx, { actionId: "show_ksef", type: "SHOW_KSEF", mechanism: "direct" });
     return { success: true };
   },
 };

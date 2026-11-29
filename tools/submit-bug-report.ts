@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "./types";
+import { dispatchAction } from "./actionDispatch";
 
 const submitBugReportTool: ToolDefinition = {
   schema: {
@@ -6,26 +7,25 @@ const submitBugReportTool: ToolDefinition = {
     description:
       "Otwórz formularz zgłoszenia błędu lub sugestii do zespołu CashDirector." +
       " Użyj gdy użytkownik zgłasza problem z aplikacją, chce coś zaraportować lub zaproponować ulepszenie." +
-      " Użyj actionType='direct' gdy użytkownik jawnie prosi o zgłoszenie problemu." +
-      " Użyj actionType='suggested' (z label) gdy użytkownik opisuje problem z działaniem aplikacji.",
+      " Zgłoszenie zawsze otwiera formularz (użytkownik wpisuje treść). Ustaw mechanism='direct' gdy" +
+      " użytkownik jawnie prosi o zgłoszenie; 'proposal' (z label) gdy opisuje problem z działaniem aplikacji.",
     input_schema: {
       type: "object",
       properties: {
-        actionType: { type: "string", enum: ["direct", "suggested"], description: "'direct' — otwiera formularz od razu; 'suggested' — pokazuje przycisk z propozycją" },
-        label:      { type: "string", description: "Tekst przycisku dla akcji suggested, np. 'Zgłoś błąd'" },
+        mechanism: { type: "string", enum: ["direct", "proposal"], description: "'direct' — wyraźna prośba; 'proposal' — propozycja (karta)" },
+        label:     { type: "string", description: "Tekst przycisku dla propozycji, np. 'Zgłoś błąd'" },
       },
-      required: ["actionType"],
+      required: [],
     },
   },
   async execute(input, ctx) {
-    const { actionType, label } = input as { actionType: string; label?: string };
-    ctx.emit({ type: "SUBMIT_BUG_REPORT", actionType, label });
-    // Business event: channel distinguishes an explicit user request from a
-    // proactive suggestion. The in-app form reports the `manual` channel.
+    const { mechanism, label } = input as { mechanism?: string; label?: string };
+    // Business event: channel distinguishes an explicit user request from a proactive suggestion.
     ctx.track?.("submit_bug_report", {
-      channel: actionType === "direct" ? "chat_user_request" : "chat_suggestion",
+      channel: mechanism === "proposal" ? "chat_suggestion" : "chat_user_request",
     });
-    return { success: true };
+
+    return dispatchAction(ctx, { actionId: "submit_bug_report", mechanism, label });
   },
 };
 

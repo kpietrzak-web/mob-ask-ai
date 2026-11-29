@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "./types";
+import { emitNavigation } from "./actionDispatch";
 
 const openInvoiceTool: ToolDefinition = {
   schema: {
@@ -23,7 +24,14 @@ const openInvoiceTool: ToolDefinition = {
   },
   async execute(input, ctx) {
     const { actionType, label, icon, ...payload } = input as Record<string, unknown>;
-    ctx.emit({ type: "open_income", actionType, label, icon, payload });
+    emitNavigation(ctx, {
+      actionId: "open_income",
+      type: "open_income",
+      mechanism: actionType as string | undefined,
+      label: label as string | undefined,
+      icon: icon as string | undefined,
+      payload,
+    });
     return { success: true };
   },
 };

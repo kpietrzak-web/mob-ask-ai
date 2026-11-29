@@ -5,7 +5,7 @@
 
 const TOOL_TO_CATEGORY: Record<string, string> = {
   // invoices
-  open_income_form: "invoice_create",
+  create_invoice: "invoice_create",
   edit_income: "invoice_edit",
   send_invoice: "invoice_send",
   send_invoice_duplicate: "invoice_send",
@@ -16,7 +16,7 @@ const TOOL_TO_CATEGORY: Record<string, string> = {
   open_invoice: "navigation",
   open_income: "navigation",
   // contractors
-  open_contractor_form: "contractor_create",
+  create_contractor: "contractor_create",
   edit_contractor: "contractor_edit",
   // month / filters / navigation
   approve_month: "month_approve",

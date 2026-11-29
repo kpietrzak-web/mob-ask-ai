@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "./types";
+import { emitNavigation } from "./actionDispatch";
 
 const showStatisticsTool: ToolDefinition = {
   schema: {
@@ -24,7 +25,7 @@ const showStatisticsTool: ToolDefinition = {
     const payload: Record<string, unknown> = {};
     if (year !== undefined) payload.year = year;
     if (month !== undefined) payload.month = month;
-    ctx.emit({ type: "SHOW_STATISTICS", actionType, label, payload: Object.keys(payload).length ? payload : undefined });
+    emitNavigation(ctx, { actionId: "show_statistics", type: "SHOW_STATISTICS", mechanism: actionType, label, payload: Object.keys(payload).length ? payload : undefined });
     return { success: true };
   },
 };

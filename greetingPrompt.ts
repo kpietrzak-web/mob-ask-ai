@@ -35,10 +35,10 @@ export function buildGreetingPrompt(ctx: GreetingPromptContext): string {
     `\n\nPOWITANIE:` +
     ` Maksymalnie 2–3 zdania, naturalnie, po polsku. Jeśli znasz imię — zwróć się po imieniu.` +
     ` Jeśli znajdziesz coś KONKRETNEGO i wartościowego, zaproponuj to jako przycisk, wołając narzędzie:` +
-    ` open_income_form z actionType="suggested" (gdy chodzi o konkretnego kontrahenta, przekaż jego contractorId —` +
-    ` pole contractor.id z wyniku get_invoices) — propozycja wystawienia faktury;` +
-    ` approve_month z actionType="suggested" i month="${ctx.previousMonthAction}" — propozycja zgłoszenia miesiąca` +
-    ` do zamknięcia. ZAWSZE actionType="suggested" (to propozycja, nie polecenie). Maksymalnie ${maxSuggestions}` +
+    ` create_invoice z mechanism="proposal" i label (gdy chodzi o konkretnego kontrahenta, przekaż jego` +
+    ` contractorId — pole contractor.id z wyniku get_invoices) — propozycja wystawienia faktury;` +
+    ` approve_month z mechanism="proposal" i month="${ctx.previousMonthAction}" — propozycja zgłoszenia miesiąca` +
+    ` do zamknięcia. ZAWSZE mechanism="proposal" (to propozycja, nie polecenie). Maksymalnie ${maxSuggestions}` +
     ` propozycje. W treści powitania krótko odnieś się do propozycji (przyciski są PONIŻEJ wiadomości).` +
     ` Jeśli NIE ma nic sensownego do zaproponowania, napisz ogólne, ciepłe powitanie i krótko (2–4 punkty)` +
     ` wypisz, w czym czat może pomóc: wystawianie faktur, sprawdzanie statystyk i podsumowań, zamykanie miesiąca,` +

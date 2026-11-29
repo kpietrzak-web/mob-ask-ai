@@ -12,9 +12,18 @@ export interface ToolSchema {
   };
 }
 
+import type { AutomationLevel } from "../automationLevels";
+
 export interface ApiContext {
   apiUrl: string;
   token: string;
+  /**
+   * Active assistant automation level for this request. Drives execution-mode selection
+   * (via `chatActions.config.json`). Optional for paths that don't gate actions (e.g. a
+   * voice session that hasn't reported a level) — the dispatcher falls back to the most
+   * restrictive level.
+   */
+  automationLevel?: AutomationLevel;
   emit: (event: object) => void;
   /**
    * Sends a business event to GA4 (fire-and-forget). Optional: present on the

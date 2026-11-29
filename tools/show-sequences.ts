@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "./types";
+import { emitNavigation } from "./actionDispatch";
 
 const showSequencesTool: ToolDefinition = {
   schema: {
@@ -13,7 +14,7 @@ const showSequencesTool: ToolDefinition = {
     },
   },
   async execute(_input, ctx) {
-    ctx.emit({ type: "SHOW_SEQUENCES", actionType: "direct" });
+    emitNavigation(ctx, { actionId: "show_sequences", type: "SHOW_SEQUENCES", mechanism: "direct" });
     return { success: true };
   },
 };

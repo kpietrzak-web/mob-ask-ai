@@ -28,8 +28,8 @@ export const GREETING_TOOL_NAMES = new Set<string>([
   "get_invoices",
   "get_close_month_status",
   "get_dashboard",
-  // suggestion actions (coerced to actionType "suggested" by the handler)
-  "open_income_form",
+  // suggestion actions (the greeting only ever proposes — mechanism "proposal")
+  "create_invoice",
   "approve_month",
 ]);
 

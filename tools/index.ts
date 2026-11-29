@@ -20,12 +20,10 @@ import dashboardTool from "./dashboard";
 import closeMonthStatusTool from "./close-month-status";
 import referralTool from "./referral";
 import referralInvitationsTool from "./referral-invitations";
-import openContractorFormTool from "./open-contractor-form";
 import companyGusTool from "./company-gus";
 import createContractorTool from "./create-contractor";
 import suggestReplyTool from "./suggest-reply";
 import createInvoiceTool from "./create-invoice";
-import openInvoiceFormTool from "./open-income-form";
 import openInvoiceTool from "./open-invoice";
 import downloadInvoicePdfTool from "./download-invoice-pdf";
 import refreshTool from "./refresh";
@@ -67,12 +65,10 @@ const registry: Record<string, ToolDefinition> = {
   [closeMonthStatusTool.schema.name]: closeMonthStatusTool,
   [referralTool.schema.name]: referralTool,
   [referralInvitationsTool.schema.name]: referralInvitationsTool,
-  [openContractorFormTool.schema.name]: openContractorFormTool,
   [companyGusTool.schema.name]: companyGusTool,
   [createContractorTool.schema.name]: createContractorTool,
   [suggestReplyTool.schema.name]: suggestReplyTool,
   [createInvoiceTool.schema.name]: createInvoiceTool,
-  [openInvoiceFormTool.schema.name]: openInvoiceFormTool,
   [openInvoiceTool.schema.name]: openInvoiceTool,
   [downloadInvoicePdfTool.schema.name]: downloadInvoicePdfTool,
   [refreshTool.schema.name]: refreshTool,
@@ -101,6 +97,9 @@ const registry: Record<string, ToolDefinition> = {
 };
 
 export const toolSchemas: ToolSchema[] = Object.values(registry).map((t) => t.schema);
+
+/** All registered tool names — used at startup to validate the chat-actions config. */
+export const allToolNames: string[] = Object.keys(registry);
 
 /** Tools in OpenAI Responses API format (`POST /chat`). */
 export const chatTools: FunctionTool[] = toolSchemas.map((s) => ({

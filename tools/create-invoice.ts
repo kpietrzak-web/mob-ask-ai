@@ -1,15 +1,19 @@
 import { apiUrl, type ToolDefinition, type ApiContext } from "./types";
 import { computeItem, computeTotals, type CalculationType, type InvoiceItemInput } from "./invoiceCalc";
+import { dispatchAction, emitChatAction } from "./actionDispatch";
 
 /**
- * Issues (or previews) a sales invoice via the accounting API `POST /invoices` —
- * the same endpoint and payload the mobile invoice form uses.
+ * Issues a sales invoice via the accounting API `POST /invoices` — the same endpoint and
+ * payload the mobile invoice form uses.
  *
- * Two-phase by design (enforces "no write without explicit confirmation"):
- *   confirmed=false → compute net/VAT/gross + totals + anticipated number, return
- *                     a summary for the user to review. NOTHING is written.
- *   confirmed=true  → same computation, then POST the invoice. Only allowed AFTER
- *                     the user explicitly confirmed the summary.
+ * The model only gathers data and calls this tool; the execution mode comes from
+ * `chatActions.config.json` (create_invoice is `confirm` except on full control, where it
+ * is `in_app_redirect`):
+ *   - confirm         → `buildInvoiceSummary` computes net/VAT/gross + totals + the
+ *                        anticipated number WITHOUT writing; the summary is shown in the
+ *                        app's confirm bottom sheet. On "Potwierdź" the app calls
+ *                        /action/execute, which runs `writeInvoiceFromSummary`.
+ *   - in_app_redirect → opens the pre-filled invoice form (no write here).
  *
  * All amounts are computed in code (invoiceCalc.ts), never by the model.
  */
@@ -79,20 +83,20 @@ const createInvoiceTool: ToolDefinition = {
   schema: {
     name: "create_invoice",
     description:
-      "Wystaw (lub podejrzyj) fakturę sprzedażową przez backend. To ten sam endpoint co formularz w aplikacji." +
-      " DZIAŁA DWUFAZOWO: najpierw wywołaj z confirmed=false — narzędzie policzy netto/VAT/brutto, sumy oraz" +
-      " przewidywany numer i zwróci podsumowanie BEZ zapisu. Pokaż użytkownikowi to BARDZO dokładne podsumowanie" +
-      " i poproś o wyraźne potwierdzenie. DOPIERO po jednoznacznym potwierdzeniu wywołaj ponownie z confirmed=true," +
-      " co faktycznie wystawi fakturę. NIGDY nie ustawiaj confirmed=true bez wcześniejszego potwierdzenia." +
-      " Kwoty liczy to narzędzie, nie Ty — podaj tylko dane wejściowe pozycji (ilość, cena jednostkowa, stawka VAT)." +
-      " contractorId pochodzi z get_contractors (pole id). Dla metody transfer/compensation konto bankowe zostanie" +
-      " dobrane automatycznie (domyślne lub jedyne), chyba że podasz bankAccountId." +
-      " Po sukcesie zwróci invoiceId i number — użyj ich do akcji open_income (Pokaż fakturę) i download_income_pdf" +
-      " (Pobierz PDF). Przy błędzie (error) poinformuj i zaproponuj open_income_form z zebranymi danymi.",
+      "Wystaw fakturę sprzedażową. To ten sam endpoint co formularz w aplikacji." +
+      " NIE decydujesz, czy pokazać potwierdzenie, wystawić od razu czy otworzyć formularz — o trybie decyduje" +
+      " aplikacja wg poziomu automatyzacji użytkownika. Twoim zadaniem jest zebrać komplet danych i wywołać to" +
+      " narzędzie RAZ. Kwoty liczy narzędzie, nie Ty — podaj tylko dane wejściowe pozycji (ilość, cena jednostkowa," +
+      " stawka VAT). contractorId pochodzi z get_contractors (pole id). Dla metody transfer/compensation konto" +
+      " bankowe zostanie dobrane automatycznie (domyślne lub jedyne), chyba że podasz bankAccountId." +
+      " Ustaw mechanism='direct' gdy użytkownik WYRAŹNIE prosi o wystawienie faktury; mechanism='proposal' gdy" +
+      " tylko proponujesz wystawienie (pokaże się karta/propozycja do kliknięcia).",
     input_schema: {
       type: "object",
       properties: {
-        confirmed:       { type: "boolean", description: "false = podgląd/podsumowanie bez zapisu; true = wystaw fakturę (tylko po potwierdzeniu użytkownika)" },
+        mechanism:       { type: "string", enum: ["direct", "proposal"], description: "'direct' — użytkownik wyraźnie poprosił; 'proposal' — proponujesz akcję (karta do kliknięcia)" },
+        label:           { type: "string", description: "Tekst przycisku dla propozycji (mechanism='proposal'), np. 'Wystaw fakturę dla Firma X'" },
+        icon:            { type: "string", description: "Opcjonalna ikona Font Awesome 5 Free, np. 'file-invoice'" },
         status:          { type: "string", enum: ["accounted", "entered"], description: "'accounted' = wystaw fakturę (domyślnie), 'entered' = zapisz jako szkic" },
         contractorId:    { type: "number", description: "ID kontrahenta (pole id z get_contractors) — wymagane" },
         receiverId:      { type: "number", description: "ID odbiorcy jeśli inny niż kontrahent (domyślny odbiorca kontrahenta)" },
@@ -131,133 +135,261 @@ const createInvoiceTool: ToolDefinition = {
   },
   async execute(input, ctx) {
     const data = input as Record<string, unknown>;
-    const confirmed = data.confirmed === true;
-    const status = (data.status as string) === "entered" ? "entered" : "accounted";
-    const calculationType = ((data.calculationType as string) === "G" ? "G" : "N") as CalculationType;
-    const contractorId = Number(data.contractorId);
-    const rawItems = Array.isArray(data.items) ? (data.items as Array<Record<string, unknown>>) : [];
+    const mechanism = data.mechanism === "proposal" || data.mechanism === "suggested" ? "proposal" : "direct";
+    const built = await buildInvoiceSummary(data, ctx);
 
-    if (!contractorId) return { error: "missing_contractor", message: "Brak kontrahenta (contractorId)." };
-    if (rawItems.length === 0) return { error: "missing_items", message: "Faktura musi mieć co najmniej jedną pozycję." };
+    if ("error" in built) {
+      // Incomplete data (e.g. a greeting proposing "issue an invoice for X" with no items):
+      // we cannot compute/confirm, but we can still PROPOSE opening the pre-filled form —
+      // the user completes it there. A direct execute still needs complete data.
+      if (mechanism === "proposal") {
+        emitChatAction(ctx, {
+          mechanism: "proposal",
+          executionMode: "in_app_redirect",
+          execution: "server",
+          actionId: "create_invoice",
+          type: "open_income_form",
+          payload: buildInvoiceRedirectPrefillFromInput(data),
+          label: data.label as string | undefined,
+          icon: data.icon as string | undefined,
+        });
 
-    const items = rawItems.map((it) =>
-      computeItem(calculationType, {
-        name: String(it.name ?? ""),
-        quantity: Number(it.quantity ?? 1),
-        unitPrice: Number(it.unitPrice ?? 0),
-        taxRate: Number(it.taxRate ?? 0),
-        unit: it.unit as string | undefined,
-      } as InvoiceItemInput)
-    );
-    const totals = computeTotals(items, calculationType);
+        return { proposed: true, incomplete: true };
+      }
 
-    const issueDate = (data.issueDate as string) || today();
-    const saleDate = (data.saleDate as string) || issueDate;
-    const paymentDeadline =
-      (data.paymentDeadline as string) ||
-      (data.maturityDays != null ? addDays(issueDate, Number(data.maturityDays)) : issueDate);
-    const paymentMethod = (data.paymentMethod as string) || "transfer";
-    const splitPayment = Boolean(data.splitPayment);
-    const sequenceId = data.sequenceId != null ? Number(data.sequenceId) : null;
-    const bankAccountId = await resolveBankAccountId(ctx, paymentMethod, data.bankAccountId != null ? Number(data.bankAccountId) : undefined);
-
-    // Number: from the sequence (anticipated/assigned) or the manual value.
-    const number = sequenceId != null
-      ? await fetchNextNumber(ctx, issueDate, sequenceId)
-      : (data.number as string | undefined);
-
-    const currency = {
-      code: (data.currency as string) || undefined,
-      exchangeRate: Number(data.exchangeRate ?? 1),
-      factor: Number(data.factor ?? 1),
-      date: issueDate,
-    };
-
-    const summary = {
-      status,
-      contractorId,
-      receiverId: data.receiverId != null ? Number(data.receiverId) : undefined,
-      number,
-      sequenceId,
-      issueDate,
-      saleDate,
-      paymentDeadline,
-      paymentMethod,
-      bankAccountId,
-      splitPayment,
-      currency,
-      calculationType,
-      comments: data.comments as string | undefined,
-      items,
-      totals,
-    };
-
-    if (!confirmed) {
-      return { preview: true, summary };
+      return built;
     }
 
-    // --- confirmed write ---
-    const payload: Record<string, unknown> = {
-      additionalData: null,
-      bankAccountId,
-      calculationType,
-      comments: data.comments,
-      contractorId,
-      issueDate,
-      number: sequenceId == null ? number : undefined,
-      paymentDeadline,
-      paymentMethod,
-      receiverId: summary.receiverId,
-      saleDate,
-      splitPayment,
-      status,
-      currency,
-      items: items.map((i) => ({
-        name: i.name,
-        quantity: i.quantity,
-        unit: i.unit,
-        taxRate: i.taxRate,
-        unitNet: i.unitNet,
-        net: i.net,
-        gross: i.gross,
-      })),
-      sequenceId,
-    };
+    const summary = built;
 
-    let res: Response;
-    try {
-      res = await fetch(apiUrl(ctx, "/invoices"), {
-        method: "POST",
-        headers: { Authorization: `Bearer ${ctx.token}`, "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    } catch {
-      return { success: false, error: "network", message: "Nie udało się połączyć z serwerem. Spróbuj ponownie.", summary };
-    }
-
-    const text = await res.text();
-    let body: unknown = null;
-    try { body = text ? JSON.parse(text) : null; } catch { body = null; }
-
-    if (!res.ok) {
-      const messages = extractMessages(body);
-      if (messages.includes("contractor_not_found")) {
-        return { success: false, error: "contractor_not_found", message: "Nie znaleziono kontrahenta.", summary };
-      }
-      if (messages.includes("accounting_period_closed")) {
-        return { success: false, error: "accounting_period_closed", message: "Okres księgowy jest zamknięty — nie można wystawić faktury z tą datą.", summary };
-      }
-      if (messages.some((m) => m.includes("Dokument o podanym numerze już istnieje"))) {
-        return { success: false, error: "number_taken", message: "Dokument o podanym numerze już istnieje.", summary };
-      }
-      return { success: false, error: "api_error", message: messages[0] ?? "Nie udało się wystawić faktury.", summary };
-    }
-
-    const invoiceId = (body as { invoiceId?: number } | null)?.invoiceId;
-    // Business event: an invoice was issued via chat (confirmed write succeeded).
-    ctx.track?.("create_invoice", { ...(typeof status === "string" ? { status } : {}) });
-    return { success: true, invoiceId, number, status, summary };
+    return dispatchAction(ctx, {
+      actionId: "create_invoice",
+      mechanism,
+      label: data.label as string | undefined,
+      icon: data.icon as string | undefined,
+      // confirm / self_execute: the full computed summary is also the execute payload
+      // (sent back to /action/execute on "Potwierdź").
+      payload: summary as unknown as Record<string, unknown>,
+      // in_app_redirect: a plain pre-fill for the invoice form.
+      redirectPayload: buildInvoiceRedirectPrefill(summary),
+      buildSummary: () => summary,
+      serverExecute: () => writeInvoiceFromSummary(summary, ctx),
+    });
   },
 };
+
+/** Best-effort invoice-form pre-fill from raw tool input (used for incomplete proposals). */
+function buildInvoiceRedirectPrefillFromInput(data: Record<string, unknown>): Record<string, unknown> {
+  const rawItems = Array.isArray(data.items) ? (data.items as Array<Record<string, unknown>>) : [];
+
+  return {
+    contractorId: data.contractorId,
+    receiverId: data.receiverId,
+    bankAccountId: data.bankAccountId,
+    sequenceId: data.sequenceId,
+    paymentMethod: data.paymentMethod,
+    calculationType: data.calculationType,
+    issueDate: data.issueDate,
+    saleDate: data.saleDate,
+    paymentDeadline: data.paymentDeadline,
+    currency: data.currency,
+    comments: data.comments,
+    items: rawItems.map((it) => ({
+      name: it.name,
+      quantity: it.quantity,
+      unit: it.unit,
+      unitNet: it.unitPrice,
+      taxRate: it.taxRate,
+    })),
+  };
+}
+
+export type ComputedInvoiceItem = ReturnType<typeof computeItem>;
+
+export interface InvoiceSummary {
+  status: "accounted" | "entered";
+  contractorId: number;
+  receiverId?: number;
+  number?: string;
+  sequenceId: number | null;
+  issueDate: string;
+  saleDate: string;
+  paymentDeadline: string;
+  paymentMethod: string;
+  bankAccountId: number | null;
+  splitPayment: boolean;
+  currency: { code?: string; exchangeRate: number; factor: number; date: string };
+  calculationType: CalculationType;
+  comments?: string;
+  items: ComputedInvoiceItem[];
+  totals: ReturnType<typeof computeTotals>;
+}
+
+interface InvoiceInputError {
+  error: "missing_contractor" | "missing_items";
+  message: string;
+}
+
+/**
+ * Computes the full invoice summary (amounts, totals, anticipated number) WITHOUT writing.
+ * Shared by the tool (preview for the confirm sheet / form) and the /action/execute path.
+ */
+export async function buildInvoiceSummary(
+  data: Record<string, unknown>,
+  ctx: ApiContext,
+): Promise<InvoiceSummary | InvoiceInputError> {
+  const status = (data.status as string) === "entered" ? "entered" : "accounted";
+  const calculationType = ((data.calculationType as string) === "G" ? "G" : "N") as CalculationType;
+  const contractorId = Number(data.contractorId);
+  const rawItems = Array.isArray(data.items) ? (data.items as Array<Record<string, unknown>>) : [];
+
+  if (!contractorId) return { error: "missing_contractor", message: "Brak kontrahenta (contractorId)." };
+  if (rawItems.length === 0) return { error: "missing_items", message: "Faktura musi mieć co najmniej jedną pozycję." };
+
+  const items = rawItems.map((it) =>
+    computeItem(calculationType, {
+      name: String(it.name ?? ""),
+      quantity: Number(it.quantity ?? 1),
+      unitPrice: Number(it.unitPrice ?? 0),
+      taxRate: Number(it.taxRate ?? 0),
+      unit: it.unit as string | undefined,
+    } as InvoiceItemInput)
+  );
+  const totals = computeTotals(items, calculationType);
+
+  const issueDate = (data.issueDate as string) || today();
+  const saleDate = (data.saleDate as string) || issueDate;
+  const paymentDeadline =
+    (data.paymentDeadline as string) ||
+    (data.maturityDays != null ? addDays(issueDate, Number(data.maturityDays)) : issueDate);
+  const paymentMethod = (data.paymentMethod as string) || "transfer";
+  const splitPayment = Boolean(data.splitPayment);
+  const sequenceId = data.sequenceId != null ? Number(data.sequenceId) : null;
+  const bankAccountId = await resolveBankAccountId(ctx, paymentMethod, data.bankAccountId != null ? Number(data.bankAccountId) : undefined);
+
+  // Number: from the sequence (anticipated/assigned) or the manual value.
+  const number = sequenceId != null
+    ? await fetchNextNumber(ctx, issueDate, sequenceId)
+    : (data.number as string | undefined);
+
+  const currency = {
+    code: (data.currency as string) || undefined,
+    exchangeRate: Number(data.exchangeRate ?? 1),
+    factor: Number(data.factor ?? 1),
+    date: issueDate,
+  };
+
+  return {
+    status,
+    contractorId,
+    receiverId: data.receiverId != null ? Number(data.receiverId) : undefined,
+    number,
+    sequenceId,
+    issueDate,
+    saleDate,
+    paymentDeadline,
+    paymentMethod,
+    bankAccountId,
+    splitPayment,
+    currency,
+    calculationType,
+    comments: data.comments as string | undefined,
+    items,
+    totals,
+  };
+}
+
+/** Pre-fill shape for the mobile invoice form (in_app_redirect). */
+function buildInvoiceRedirectPrefill(summary: InvoiceSummary): Record<string, unknown> {
+  return {
+    contractorId: summary.contractorId,
+    receiverId: summary.receiverId,
+    bankAccountId: summary.bankAccountId ?? undefined,
+    sequenceId: summary.sequenceId ?? undefined,
+    paymentMethod: summary.paymentMethod,
+    calculationType: summary.calculationType,
+    issueDate: summary.issueDate,
+    saleDate: summary.saleDate,
+    paymentDeadline: summary.paymentDeadline,
+    currency: summary.currency.code,
+    comments: summary.comments,
+    items: summary.items.map((i) => ({
+      name: i.name,
+      quantity: i.quantity,
+      unit: i.unit,
+      unitNet: i.unitNet,
+      taxRate: i.taxRate,
+    })),
+  };
+}
+
+/**
+ * Writes the invoice to the accounting backend from a previously computed summary. Called
+ * on confirm (via /action/execute) or for a server-side self_execute. Returns the same
+ * result shape the model/app expect.
+ */
+export async function writeInvoiceFromSummary(summary: InvoiceSummary, ctx: ApiContext): Promise<unknown> {
+  const payload: Record<string, unknown> = {
+    additionalData: null,
+    bankAccountId: summary.bankAccountId,
+    calculationType: summary.calculationType,
+    comments: summary.comments,
+    contractorId: summary.contractorId,
+    issueDate: summary.issueDate,
+    number: summary.sequenceId == null ? summary.number : undefined,
+    paymentDeadline: summary.paymentDeadline,
+    paymentMethod: summary.paymentMethod,
+    receiverId: summary.receiverId,
+    saleDate: summary.saleDate,
+    splitPayment: summary.splitPayment,
+    status: summary.status,
+    currency: summary.currency,
+    items: summary.items.map((i) => ({
+      name: i.name,
+      quantity: i.quantity,
+      unit: i.unit,
+      taxRate: i.taxRate,
+      unitNet: i.unitNet,
+      net: i.net,
+      gross: i.gross,
+    })),
+    sequenceId: summary.sequenceId,
+  };
+
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(ctx, "/invoices"), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${ctx.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return { success: false, error: "network", message: "Nie udało się połączyć z serwerem. Spróbuj ponownie.", summary };
+  }
+
+  const text = await res.text();
+  let body: unknown = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = null; }
+
+  if (!res.ok) {
+    const messages = extractMessages(body);
+    if (messages.includes("contractor_not_found")) {
+      return { success: false, error: "contractor_not_found", message: "Nie znaleziono kontrahenta.", summary };
+    }
+    if (messages.includes("accounting_period_closed")) {
+      return { success: false, error: "accounting_period_closed", message: "Okres księgowy jest zamknięty — nie można wystawić faktury z tą datą.", summary };
+    }
+    if (messages.some((m) => m.includes("Dokument o podanym numerze już istnieje"))) {
+      return { success: false, error: "number_taken", message: "Dokument o podanym numerze już istnieje.", summary };
+    }
+    return { success: false, error: "api_error", message: messages[0] ?? "Nie udało się wystawić faktury.", summary };
+  }
+
+  const invoiceId = (body as { invoiceId?: number } | null)?.invoiceId;
+  // Business event: an invoice was issued via chat (write succeeded).
+  ctx.track?.("create_invoice", { ...(typeof summary.status === "string" ? { status: summary.status } : {}) });
+
+  return { success: true, invoiceId, number: summary.number, status: summary.status, summary };
+}
 
 export default createInvoiceTool;

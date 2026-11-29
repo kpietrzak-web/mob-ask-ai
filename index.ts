@@ -2,10 +2,16 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import { config } from "./config";
 import { chatHandler } from "./chat";
+import { actionExecuteHandler } from "./actionExecute";
 import { greetingHandler } from "./greeting";
 import { attachRealtime } from "./realtime";
 import { authMiddleware } from "./middleware/auth";
 import { initUsageLogger, shutdownUsageLogger } from "./usage";
+import { validateActionRegistry } from "./chatActions";
+import { allToolNames } from "./tools";
+
+// Fail fast on boot if the chat-actions config and the tool registry are out of sync.
+validateActionRegistry(allToolNames);
 
 void initUsageLogger();
 
@@ -25,6 +31,9 @@ app.use(
 app.post("/chat", authMiddleware, chatHandler);
 
 app.delete("/chat", (_req, res) => res.sendStatus(204));
+
+// Executes a server-side write after the user confirmed an action in the app.
+app.post("/action/execute", authMiddleware, actionExecuteHandler);
 
 // Proactive personalised greeting prepared in the background before the user opens the chat.
 app.post("/greeting", authMiddleware, greetingHandler);

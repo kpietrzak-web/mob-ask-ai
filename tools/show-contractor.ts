@@ -1,4 +1,5 @@
 import type { ToolDefinition } from "./types";
+import { emitNavigation } from "./actionDispatch";
 
 const showContractorTool: ToolDefinition = {
   schema: {
@@ -20,7 +21,7 @@ const showContractorTool: ToolDefinition = {
   },
   async execute(input, ctx) {
     const { actionType, label, id } = input as { actionType: string; label?: string; id: number };
-    ctx.emit({ type: "SHOW_CONTRACTOR", actionType, label, payload: { id } });
+    emitNavigation(ctx, { actionId: "show_contractor", type: "SHOW_CONTRACTOR", mechanism: actionType, label, payload: { id } });
     return { success: true };
   },
 };

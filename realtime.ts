@@ -6,6 +6,7 @@ import { buildVoiceInstructions, parseScreenContext, type ScreenContext } from "
 import { realtimeTools, runToolForModel } from "./tools";
 import type { ApiContext } from "./tools/types";
 import { parseBuildCode } from "./actionVersioning";
+import { resolveAutomationLevel } from "./automationLevels";
 import { devLog } from "./logger";
 import { recordUsage, computeRealtimeCost, actionCategories, hashRef, newId } from "./usage";
 import type { RealtimeTokenUsage } from "./usage/pricing";
@@ -114,9 +115,12 @@ function handleSession(client: WebSocket, req: IncomingMessage, url: URL) {
     if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(event));
   };
 
+  const { level: voiceAutomationLevel } = resolveAutomationLevel(header(req, "x-automation-level"));
+
   const ctx: ApiContext = {
     token,
     apiUrl,
+    automationLevel: voiceAutomationLevel,
     emit: (action) => sendClient({ type: "mob.action", action }),
   };
 

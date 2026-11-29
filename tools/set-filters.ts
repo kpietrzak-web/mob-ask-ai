@@ -10,6 +10,7 @@
  * Przy dodaniu nowej wersji filtrów: zaktualizuj minVersion w actionVersioning.ts.
  */
 import type { ToolDefinition } from "./types";
+import { dispatchAction } from "./actionDispatch";
 
 const setFiltersTool: ToolDefinition = {
   schema: {
@@ -79,13 +80,11 @@ const setFiltersTool: ToolDefinition = {
       search?: string;
     };
 
-    ctx.emit({
-      type: "SET_FILTERS",
-      actionType: "direct",
+    return dispatchAction(ctx, {
+      actionId: "set_filters",
+      mechanism: "direct",
       payload: { filterType, filters },
     });
-
-    return { success: true };
   },
 };
 

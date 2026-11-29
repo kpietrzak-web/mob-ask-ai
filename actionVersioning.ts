@@ -33,8 +33,6 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
 
   // --- navigation / UI-opening actions ---
   open_income:                  0,
-  open_income_form:             0,
-  open_contractor_form:         0,
   show_statistics:              0,
   show_tasks:                   0,
   show_task:                    0,

@@ -6,16 +6,17 @@ import { buildSystemPrompt, parseScreenContext } from "./prompt";
 import { chatTools, runToolForModel } from "./tools";
 import type { ApiContext } from "./tools/types";
 import { getAvailableActions, isValidBuildCode, isOutdated, getMissingFeatures, parseBuildCode, FALLBACK_BUILD, LATEST_BUILD } from "./actionVersioning";
-import { resolveAutomationLevel, isToolAllowed, toolFormRedirect } from "./automationLevels";
+import { resolveAutomationLevel } from "./automationLevels";
 import { devLog, devWarn } from "./logger";
 import { recordUsage, computeChatCost, actionCategories, hashRef, newId } from "./usage";
 import { trackGaEvent, type GaIdentity, type GaParams } from "./analytics";
 
-/** True if any tool call was invoked with `actionType: "direct"`. Reads only the flag, never stores args. */
+/** True if any tool call used mechanism `direct`. Reads only the flag, never stores args. */
 function hasDirectAction(calls: ResponseFunctionToolCall[]): boolean {
   return calls.some((c) => {
     try {
-      return (JSON.parse(c.arguments) as { actionType?: string })?.actionType === "direct";
+      const args = JSON.parse(c.arguments) as { mechanism?: string; actionType?: string };
+      return args?.mechanism === "direct" || args?.actionType === "direct";
     } catch {
       return false;
     }
@@ -74,19 +75,9 @@ export async function chatHandler(req: Request, res: Response) {
   const track = (name: string, params: GaParams = {}) =>
     trackGaEvent(gaIdentity, name, { platform, ...(screenKey ? { screen: screenKey } : {}), ...params });
 
-  const ctx: ApiContext = { token, apiUrl, track, emit: (event) => {
-    const e = event as { type?: string; name?: string };
-    if (e.type !== "refresh" && e.name && !availableActions.has(e.name)) {
-      devWarn(`[version] blocking action '${e.name}' for build=${userBuild}`);
-      return;
-    }
-    sse.action(event);
-  }};
-
-  const input = toChatHistory(req.body?.messages);
-
   // Assistant automation level — sent by the app with every message. Unknown/missing
-  // (e.g. an older app version) falls back to the most restrictive known level.
+  // (e.g. an older app version) falls back to the most restrictive known level. Resolved
+  // before `ctx` so the action dispatcher can read it to pick each action's execution mode.
   const rawAutomationLevel =
     (req.body?.automationLevel as string | undefined) ??
     (req.headers["x-automation-level"] as string | undefined);
@@ -97,6 +88,18 @@ export async function chatHandler(req: Request, res: Response) {
       `[automation] missing/unknown level '${rawAutomationLevel ?? ""}' — defaulting to '${automationLevel.id}' (most restrictive)`
     );
   }
+
+  const ctx: ApiContext = { token, apiUrl, track, automationLevel, emit: (event) => {
+    // Version gate: unified actions carry `actionId`; the legacy `refresh` event is never gated.
+    const e = event as { type?: string; actionId?: string };
+    if (e.type !== "refresh" && e.actionId && !availableActions.has(e.actionId)) {
+      devWarn(`[version] blocking action '${e.actionId}' for build=${userBuild}`);
+      return;
+    }
+    sse.action(event);
+  }};
+
+  const input = toChatHistory(req.body?.messages);
 
   // A fresh conversation = the client sent only the first user turn (no prior
   // assistant replies in history). Fire a single `ai_conversation_start`.
@@ -221,36 +224,14 @@ export async function chatHandler(req: Request, res: Response) {
       input.push(...(output as ResponseInputItem[]));
 
       const toolResults = await Promise.all(
-        calls.map(async (c) => {
-          // Enforce the automation level at the tool layer (not only via the prompt):
-          // a forbidden action is NOT executed — it returns a redirect-to-form result.
-          if (!isToolAllowed(c.name, automationLevel)) {
-            const redirectForm = toolFormRedirect(c.name);
-            devWarn(`[automation] blocking tool '${c.name}' at level=${automationLevel.id}`);
-
-            return {
-              type: "function_call_output" as const,
-              call_id: c.call_id,
-              output: JSON.stringify({
-                blocked: true,
-                reason: "automation_level",
-                level: automationLevel.id,
-                redirectForm,
-                message:
-                  "Na bieżącym poziomie asystenta ta akcja nie może zostać wykonana automatycznie. " +
-                  (redirectForm
-                    ? `Wywołaj ${redirectForm} (actionType='direct') z zebranymi danymi, aby otworzyć wypełniony formularz.`
-                    : "Poproś użytkownika, aby wykonał tę akcję ręcznie w aplikacji."),
-              }),
-            };
-          }
-
-          return {
-            type: "function_call_output" as const,
-            call_id: c.call_id,
-            output: await runToolForModel(c.name, c.arguments, ctx),
-          };
-        })
+        calls.map(async (c) => ({
+          // The execution mode (self_execute / confirm / in_app_redirect) is resolved from
+          // `chatActions.config.json` inside each action tool (via dispatchAction), using
+          // the active automation level on `ctx`. No enforcement/redirect logic here.
+          type: "function_call_output" as const,
+          call_id: c.call_id,
+          output: await runToolForModel(c.name, c.arguments, ctx),
+        }))
       );
 
       input.push(...toolResults);
