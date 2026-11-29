@@ -124,7 +124,7 @@
       "category": "key",
       "execution": "app",
       "intentType": "EDIT_INCOME",
-      "redirectType": "open_income_form",
+      "redirectType": null,
       "modes": {
         "more_automation": "in_app_redirect",
         "balanced": "in_app_redirect",
@@ -137,7 +137,7 @@
       "category": "basic",
       "execution": "app",
       "intentType": "EDIT_CONTRACTOR",
-      "redirectType": "open_contractor_form",
+      "redirectType": null,
       "modes": {
         "more_automation": "in_app_redirect",
         "balanced": "in_app_redirect",
