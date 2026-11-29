@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "levels": ["more_automation", "balanced", "more_control"],
+  "actions": {
+    "create_invoice": {
+      "label": "Wystawienie faktury",
+      "category": "key",
+      "execution": "server",
+      "intentType": "CREATE_INCOME",
+      "redirectType": "open_income_form",
+      "modes": {
+        "more_automation": "confirm",
+        "balanced": "confirm",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Faktura dostaje numer z sekwencji i trafia do ksiąg — nieodwracalna, więc nawet na maksymalnej automatyzacji wymaga potwierdzenia w bottom sheecie. Przy pełnej kontroli zawsze otwieramy wypełniony formularz."
+    },
+    "create_contractor": {
+      "label": "Dodanie kontrahenta",
+      "category": "key",
+      "execution": "server",
+      "intentType": "ADD_CONTRACTOR",
+      "redirectType": "open_contractor_form",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "confirm",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Dodanie kontrahenta jest edytowalne i mniej ryzykowne niż wystawienie faktury (dane zwykle z GUS), więc na maksymalnej automatyzacji czat zapisuje sam; na poziomie pośrednim pokazuje podsumowanie do potwierdzenia; przy pełnej kontroli otwiera formularz."
+    },
+    "send_invoice": {
+      "label": "Wysłanie faktury e-mailem",
+      "category": "basic",
+      "execution": "server",
+      "intentType": null,
+      "redirectType": "open_income",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "self_execute",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Wysyłka maila jest odwracalna w skutkach (można wysłać ponownie), więc traktujemy ją jak akcję podstawową: czat wysyła sam poza poziomem pełnej kontroli, gdzie przenosi do faktury."
+    },
+    "send_invoice_reminder": {
+      "label": "Wysłanie przypomnienia o płatności",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "SEND_INVOICE_REMINDER",
+      "redirectType": "open_income",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "self_execute",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Przypomnienie to akcja podstawowa — jak wysłanie faktury."
+    },
+    "send_invoice_duplicate": {
+      "label": "Wysłanie duplikatu faktury",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "DUPLICATE_INCOME",
+      "redirectType": "open_income",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "self_execute",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Duplikat to akcja podstawowa — jak wysłanie faktury."
+    },
+    "download_income_pdf": {
+      "label": "Pobranie PDF faktury",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "DOWNLOAD_INVOICE_PDF",
+      "redirectType": "open_income",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "self_execute",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Pobranie PDF nie zmienia danych, więc jest akcją podstawową; przy pełnej kontroli po prostu otwieramy fakturę."
+    },
+    "mark_invoice_as_accounted": {
+      "label": "Zaksięgowanie faktury",
+      "category": "key",
+      "execution": "app",
+      "intentType": "ACCEPT_INVOICE",
+      "redirectType": "open_income",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "confirm",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Zmiana statusu na zaksięgowaną jest akcją kluczową, ale odwracalna (można cofnąć), więc na maksymalnej automatyzacji czat robi to sam, a na pośrednim prosi o potwierdzenie."
+    },
+    "unaccount_invoice": {
+      "label": "Cofnięcie księgowania faktury",
+      "category": "key",
+      "execution": "app",
+      "intentType": "MARK_INVOICE_AS_DRAFT",
+      "redirectType": "open_income",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "confirm",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Analogicznie do zaksięgowania — akcja kluczowa, odwracalna."
+    },
+    "approve_month": {
+      "label": "Zgłoszenie miesiąca do zamknięcia",
+      "category": "key",
+      "execution": "app",
+      "intentType": "APPROVE_MONTH",
+      "redirectType": null,
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "confirm",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Zgłoszenie miesiąca do zamknięcia jest kluczowe; na maksymalnej automatyzacji otwieramy ekran zgłoszenia od razu, na pośrednim z potwierdzeniem, przy pełnej kontroli przechodzimy na ekran do ręcznego zgłoszenia."
+    },
+    "edit_income": {
+      "label": "Edycja faktury",
+      "category": "key",
+      "execution": "app",
+      "intentType": "EDIT_INCOME",
+      "redirectType": "open_income_form",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Edycja z natury wymaga interakcji użytkownika w formularzu, więc zawsze otwiera wypełniony formularz niezależnie od poziomu."
+    },
+    "edit_contractor": {
+      "label": "Edycja kontrahenta",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "EDIT_CONTRACTOR",
+      "redirectType": "open_contractor_form",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Jak edycja faktury — zawsze formularz."
+    },
+    "set_filters": {
+      "label": "Ustawienie filtrów listy",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "SET_FILTERS",
+      "redirectType": null,
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "self_execute",
+        "more_control": "self_execute"
+      },
+      "rationale": "Filtry to wyłącznie zmiana widoku listy (nic nie zapisujemy w danych), więc zawsze stosujemy je od razu — niezależnie od poziomu."
+    },
+    "submit_bug_report": {
+      "label": "Zgłoszenie błędu / sugestii",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "SUBMIT_BUG_REPORT",
+      "redirectType": null,
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Zgłoszenie wymaga treści od użytkownika, więc zawsze otwieramy formularz zgłoszenia."
+    }
+  }
+}
