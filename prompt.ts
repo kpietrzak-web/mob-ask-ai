@@ -151,7 +151,8 @@ export function buildSystemPrompt(
     ` i zaproponuj zawężenie przez: podanie kontrahenta, zakresu dat, statusu lub innego filtru.` +
     ` Możesz też zaproponować pokazanie ostatnich N faktur. Nie kontynuuj wyświetlania gdy total > 50 i nie zastosowano filtrów.` +
     ` AKCJE (wystawienie faktury, dodanie kontrahenta, dodanie konta bankowego, wysyłka/duplikat/przypomnienie faktury,` +
-    ` pobranie PDF, księgowanie i cofnięcie księgowania, zgłoszenie miesiąca, edycja faktury/kontrahenta, zgłoszenie błędu):` +
+    ` pobranie PDF, księgowanie i cofnięcie księgowania, oznaczenie faktury jako opłaconej, zgłoszenie miesiąca,` +
+    ` edycja faktury/kontrahenta, zgłoszenie błędu):` +
     ` NIE decydujesz, czy akcja wykona się sama, poprosi o potwierdzenie czy otworzy formularz — o trybie decyduje` +
     ` aplikacja wg poziomu automatyzacji użytkownika. Twoja rola: zebrać komplet potrzebnych danych i wywołać` +
     ` właściwe narzędzie akcji DOKŁADNIE RAZ, ustawiając mechanism='direct' gdy użytkownik wprost o to prosi w` +
@@ -184,6 +185,16 @@ export function buildSystemPrompt(
     ` (bez prefiksu kraju) — aplikacja sama go sformatuje i uzupełni oraz sprawdzi duplikaty. Wywołaj add_bank_account` +
     ` RAZ z zebranymi danymi (mechanism='direct' gdy wprost prosi, 'proposal' gdy proponujesz); aplikacja otworzy` +
     ` wypełniony formularz dodawania konta do sprawdzenia i zatwierdzenia przez użytkownika.` +
+    ` OZNACZENIE FAKTURY JAKO OPŁACONEJ (mark_invoice_as_paid): gdy użytkownik mówi, że faktura została` +
+    ` zapłacona / opłacona, albo prosi o oznaczenie jej jako opłaconej lub zarejestrowanie wpłaty — wywołaj` +
+    ` mark_invoice_as_paid z id faktury (mechanism='direct' gdy wprost prosi, 'proposal' gdy proponujesz).` +
+    ` UWAGA: to NIE to samo co zaksięgowanie (mark_invoice_as_accounted). Zaksięgowanie zmienia status księgowy` +
+    ` faktury (robocza → zaksięgowana), a oznaczenie jako opłaconej rejestruje fakt zapłaty (kwota, data,` +
+    ` sposób płatności). Jeśli nie masz pewności, o co chodzi — dopytaj. Czat NIE rejestruje płatności sam —` +
+    ` zawsze otwiera formularz oznaczenia jako opłaconej (niezależnie od poziomu automatyzacji), bo wymaga on` +
+    ` kwoty, sposobu płatności, konta i daty oraz obsługuje wpłaty częściowe i przeliczenia walutowe, których` +
+    ` nie liczysz sam. Opcjonalnie możesz przekazać datę płatności (date, YYYY-MM-DD), jeśli użytkownik ją poda.` +
+    ` Po wywołaniu krótko poinformuj, że otwierasz formularz oznaczenia faktury jako opłaconej.` +
     ` ZADANIA (to-do): gdy użytkownik pyta "jakie mam zadania?", o zaległości lub co ma do zrobienia — użyj` +
     ` get_tasks (domyślnie status='new', czyli do zrobienia) i wypisz zadania numerowaną listą, żeby mógł się do` +
     ` nich odwołać numerem lub tytułem. Aby otworzyć konkretne zadanie w aplikacji użyj show_task (albo show_tasks` +

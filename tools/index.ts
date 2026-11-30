@@ -29,6 +29,7 @@ import openInvoiceTool from "./open-invoice";
 import downloadInvoicePdfTool from "./download-invoice-pdf";
 import refreshTool from "./refresh";
 import markInvoiceAsAccountedTool from "./mark-invoice-as-accounted";
+import markInvoiceAsPaidTool from "./mark-invoice-as-paid";
 import unaccountInvoiceTool from "./unaccount-invoice";
 import sendInvoiceTool from "./send-invoice";
 import sendInvoiceDuplicateTool from "./send-invoice-duplicate";
@@ -84,6 +85,10 @@ const registry: Record<string, ToolDefinition> = {
   [downloadInvoicePdfTool.schema.name]: downloadInvoicePdfTool,
   [refreshTool.schema.name]: refreshTool,
   [markInvoiceAsAccountedTool.schema.name]: markInvoiceAsAccountedTool,
+  // UWAGA: oznaczenie faktury jako OPŁACONEJ (rejestracja płatności) — NIE mylić z
+  // zaksięgowaniem (mark_invoice_as_accounted). Powiązane z aplikacją (scanner/src/intents
+  // → MARK_INCOME_AS_PAID, ekran MarkAsPaidScreen). Zawsze in_app_redirect (formularz płatności).
+  [markInvoiceAsPaidTool.schema.name]: markInvoiceAsPaidTool,
   [unaccountInvoiceTool.schema.name]: unaccountInvoiceTool,
   [sendInvoiceTool.schema.name]: sendInvoiceTool,
   [sendInvoiceDuplicateTool.schema.name]: sendInvoiceDuplicateTool,

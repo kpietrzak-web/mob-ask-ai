@@ -106,6 +106,19 @@
       },
       "rationale": "Zmiana statusu na zaksięgowaną jest akcją kluczową, ale odwracalna (można cofnąć), więc na maksymalnej automatyzacji czat robi to sam, a na pośrednim prosi o potwierdzenie."
     },
+    "mark_invoice_as_paid": {
+      "label": "Oznaczenie faktury jako opłaconej",
+      "category": "key",
+      "execution": "app",
+      "intentType": "MARK_INCOME_AS_PAID",
+      "redirectType": "MARK_INCOME_AS_PAID",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Oznaczenie faktury jako opłaconej to rejestracja płatności (NIE mylić z zaksięgowaniem): wymaga kwoty, sposobu płatności, konta, daty oraz obsługi wpłat częściowych i przeliczeń walutowych, których czat nie może bezpiecznie policzyć sam. Dlatego zawsze otwieramy formularz oznaczenia jako opłaconej (in_app_redirect na każdym poziomie automatyzacji), gdzie użytkownik potwierdza dane i zapisuje — analogicznie do dodania konta bankowego."
+    },
     "unaccount_invoice": {
       "label": "Cofnięcie księgowania faktury",
       "category": "key",

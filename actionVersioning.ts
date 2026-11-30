@@ -93,6 +93,13 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   // --- "zrób to za mnie" reply button (requires app to handle `send_message` suggested action; ships in build 150068) ---
   suggest_reply:                150068,
 
+  // --- mark invoice as paid (requires app to handle MARK_INCOME_AS_PAID intent) ---
+  // Oznaczenie faktury jako OPŁACONEJ (rejestracja płatności) — NIE mylić z zaksięgowaniem.
+  // Brand-new chat action shipped on this feature branch, gated to the same upcoming release
+  // build as the other config-driven app intents. Always in_app_redirect — the chat only
+  // opens the mark-as-paid form; it never records the payment itself.
+  mark_invoice_as_paid:         151000,
+
   // --- mutating actions ---
   download_income_pdf:          0,
   mark_invoice_as_accounted:    0,
