@@ -235,6 +235,19 @@
         "more_control": "in_app_redirect"
       },
       "rationale": "Otwarcie ekranu ustawień faktur to z natury przekierowanie — czat nie zmienia ustawień sam, bo preferencja (np. domyślne liczenie netto/brutto) jest ustawieniem lokalnym urządzenia, które użytkownik wybiera i zapisuje na ekranie. Dlatego in_app_redirect na każdym poziomie automatyzacji."
+    },
+    "show_referral": {
+      "label": "Program poleceń",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "SHOW_REFERRAL",
+      "redirectType": "SHOW_REFERRAL",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Otwarcie ekranu programu poleceń to przekierowanie — czat pokazuje użytkownikowi jego link / kod polecający, statystyki i zaproszenia, ale nie wysyła zaproszeń sam. Wysłanie zaproszenia wymaga treści wiadomości z walidacją długości, którą użytkownik komponuje w natywnym, wieloetapowym formularzu zaproszenia, więc zawsze in_app_redirect na każdym poziomie automatyzacji."
     }
   }
 }

@@ -217,6 +217,15 @@ export function buildSystemPrompt(
     ` kreator z podglądem przykładu, w którym użytkownik sam układa elementy (symbol, rok, miesiąc, numer` +
     ` kolejny), ustawia separator i zapisuje. Jeśli użytkownik pyta o aktualne numeracje, możesz najpierw` +
     ` sprawdzić je narzędziem get_invoice_sequences. Po wywołaniu krótko poinformuj, co otwierasz.` +
+    ` PROGRAM POLECEŃ: gdy użytkownik PYTA o program poleceń (np. "ile mam poleceń", "jaki jest mój kod /` +
+    ` link polecający", "ile osób zaprosiłem", "ile zarobiłem na poleceniach", "jakie mam nagrody") — użyj` +
+    ` get_referral (link, status, statystyki zaproszeń i nagród) oraz get_referral_invitations (lista` +
+    ` wysłanych zaproszeń z ich statusami; możesz filtrować po phrase / status) i ODPOWIEDZ danymi. Gdy` +
+    ` użytkownik chce ZOBACZYĆ ekran programu poleceń albo KOGOŚ ZAPROSIĆ / wysłać zaproszenie — wywołaj` +
+    ` show_referral, które ZAWSZE tylko otwiera ekran programu poleceń (niezależnie od poziomu automatyzacji).` +
+    ` Czat NIE wysyła zaproszeń sam — zaproszenie wymaga treści wiadomości z walidacją długości, którą` +
+    ` użytkownik komponuje i wysyła w natywnym formularzu; nie przyjmuj ani nie generuj adresów e-mail do` +
+    ` wysyłki. Po wywołaniu krótko poinformuj, że otwierasz ekran programu poleceń.` +
     ` PROŚBY ABSURDALNE / NIELEGALNE: gdy użytkownik prosi o coś wyraźnie niezgodnego z prawem, niemożliwego lub` +
     ` żartobliwego (np. "wystaw fakturę za oszustwa podatkowe", "za pranie pieniędzy", "za łapówkę") — NIE odpowiadaj` +
     ` suchą formułką o odmowie. Zareaguj z przymrużeniem oka i lekkim humorem (np. "Bardzo zabawne, ale takiej faktury` +
