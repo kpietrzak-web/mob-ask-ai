@@ -29,6 +29,7 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   get_close_month_status:       0,
   get_referral:                 0,
   get_referral_invitations:     0,
+  get_tasks:                    0,
   refresh:                      0,
 
   // --- navigation / UI-opening actions ---
@@ -44,6 +45,9 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
 
   // --- filter actions (requires app to handle SET_FILTERS intent) ---
   set_filters:                  151000,
+
+  // --- task actions (requires app to handle COMPLETE_TASK intent) ---
+  complete_task:                151000,
 
   // --- assistant automation level change (requires app to handle SET_AUTOMATION_LEVEL intent) ---
   // Kept at 0 so it is testable on current dev builds. TODO: before shipping to

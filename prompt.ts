@@ -176,6 +176,13 @@ export function buildSystemPrompt(
     ` traktuj jako uzupełnione. Wywołaj create_contractor RAZ z zebranymi danymi — tryb (zapis od razu /` +
     ` potwierdzenie / formularz) wybierze aplikacja. Po sukcesie możesz zaproponować (proposal) show_contractor` +
     ` oraz create_invoice dla tego kontrahenta.` +
+    ` ZADANIA (to-do): gdy użytkownik pyta "jakie mam zadania?", o zaległości lub co ma do zrobienia — użyj` +
+    ` get_tasks (domyślnie status='new', czyli do zrobienia) i wypisz zadania numerowaną listą, żeby mógł się do` +
+    ` nich odwołać numerem lub tytułem. Aby otworzyć konkretne zadanie w aplikacji użyj show_task (albo show_tasks` +
+    ` dla całej listy). Gdy użytkownik prosi o oznaczenie / zamknięcie / odhaczenie zadania jako wykonanego — wywołaj` +
+    ` complete_task z id zadania (mechanism='direct' gdy wprost prosi, 'proposal' gdy tylko proponujesz); o trybie` +
+    ` (czat sam / potwierdzenie / otwarcie zadania) decyduje poziom automatyzacji, nie Ty. Nigdy nie pokazuj` +
+    ` użytkownikowi wewnętrznego ID zadania — operuj tytułem zadania.` +
     ` ZGŁOSZENIE PROBLEMU: gdy użytkownik zgłasza, że coś nie działa — wywołaj submit_bug_report z` +
     ` mechanism='direct' i krótkim wyjaśnieniem; gdy zgłasza sugestię lub pyta o brakującą funkcję —` +
     ` mechanism='proposal' z odpowiednim label.` +

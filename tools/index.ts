@@ -34,8 +34,10 @@ import sendInvoiceDuplicateTool from "./send-invoice-duplicate";
 import sendInvoiceReminderTool from "./send-invoice-reminder";
 import editIncomeTool from "./edit-income";
 import showStatisticsTool from "./show-statistics";
+import tasksTool from "./tasks";
 import showTasksTool from "./show-tasks";
 import showTaskTool from "./show-task";
+import completeTaskTool from "./complete-task";
 import approveMonthTool from "./approve-month";
 import showContractorsTool from "./show-contractors";
 import showContractorTool from "./show-contractor";
@@ -79,8 +81,10 @@ const registry: Record<string, ToolDefinition> = {
   [sendInvoiceReminderTool.schema.name]: sendInvoiceReminderTool,
   [editIncomeTool.schema.name]: editIncomeTool,
   [showStatisticsTool.schema.name]: showStatisticsTool,
+  [tasksTool.schema.name]: tasksTool,
   [showTasksTool.schema.name]: showTasksTool,
   [showTaskTool.schema.name]: showTaskTool,
+  [completeTaskTool.schema.name]: completeTaskTool,
   [approveMonthTool.schema.name]: approveMonthTool,
   [showContractorsTool.schema.name]: showContractorsTool,
   [showContractorTool.schema.name]: showContractorTool,

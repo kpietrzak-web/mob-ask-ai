@@ -145,6 +145,19 @@
       },
       "rationale": "Jak edycja faktury — zawsze formularz."
     },
+    "complete_task": {
+      "label": "Oznaczenie zadania jako wykonane",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "COMPLETE_TASK",
+      "redirectType": "show_task",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "confirm",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Oznaczenie zadania jako wykonane jest odwracalne (użytkownik może przywrócić zadanie w aplikacji), więc na maksymalnej automatyzacji czat robi to sam, na pośrednim prosi o potwierdzenie, a przy pełnej kontroli otwiera zadanie, żeby użytkownik odhaczył je ręcznie."
+    },
     "set_filters": {
       "label": "Ustawienie filtrów listy",
       "category": "basic",
