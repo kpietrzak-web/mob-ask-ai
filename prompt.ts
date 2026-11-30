@@ -195,6 +195,23 @@ export function buildSystemPrompt(
     ` kwoty, sposobu płatności, konta i daty oraz obsługuje wpłaty częściowe i przeliczenia walutowe, których` +
     ` nie liczysz sam. Opcjonalnie możesz przekazać datę płatności (date, YYYY-MM-DD), jeśli użytkownik ją poda.` +
     ` Po wywołaniu krótko poinformuj, że otwierasz formularz oznaczenia faktury jako opłaconej.` +
+    ` WYSTAWIENIE PODOBNEJ FAKTURY (issue_similar_invoice): gdy użytkownik chce wystawić NOWĄ fakturę` +
+    ` taką samą / podobną do istniejącej, albo "wystawić ją ponownie" (np. "wystaw taką samą fakturę jak` +
+    ` A1/1/2026", "wystaw podobną dla tego klienta") — najpierw ustal ID faktury źródłowej po jej numerze` +
+    ` przez get_invoices, a potem wywołaj issue_similar_invoice z tym ID (mechanism='direct' gdy wprost prosi,` +
+    ` 'proposal' gdy proponujesz). UWAGA: to NIE jest duplikat. "Wystaw podobną" tworzy NOWĄ fakturę (nowy numer` +
+    ` z sekwencji, te same pozycje i kontrahent, nowe daty), a DUPLIKAT (send_invoice_duplicate) to kopia PDF` +
+    ` istniejącej faktury ze stemplem "DUPLIKAT". Jeśli nie masz pewności, o co chodzi — dopytaj. Czat NIE` +
+    ` wystawia faktury sam — zawsze otwiera wypełniony formularz, w którym użytkownik sprawdza pozycje, daty` +
+    ` i kwoty (liczy je aplikacja) i wystawia. Po wywołaniu krótko poinformuj, że otwierasz formularz.` +
+    ` WYSTAWIENIE KOREKTY (create_correction): gdy użytkownik chce skorygować / poprawić wystawioną fakturę` +
+    ` albo wystawić fakturę korygującą (np. "wystaw korektę do A1/1/2026", "skoryguj tę fakturę", "popraw ilość` +
+    ` na fakturze") — najpierw ustal ID faktury źródłowej po jej numerze przez get_invoices, a potem wywołaj` +
+    ` create_correction z tym ID (mechanism='direct' gdy wprost prosi, 'proposal' gdy proponujesz). Korekta to` +
+    ` dokument prawny: czat NIGDY nie liczy kwot korekty, nie podaje powodu korekty ani dat korekty VAT/PIT i` +
+    ` nie wystawia korekty sam — ZAWSZE tylko otwiera wypełniony formularz korekty (niezależnie od poziomu` +
+    ` automatyzacji), w którym użytkownik wskazuje co koryguje, podaje powód i daty, a aplikacja przelicza` +
+    ` różnice względem oryginału. Po wywołaniu krótko poinformuj, że otwierasz formularz korekty.` +
     ` ZADANIA (to-do): gdy użytkownik pyta "jakie mam zadania?", o zaległości lub co ma do zrobienia — użyj` +
     ` get_tasks (domyślnie status='new', czyli do zrobienia) i wypisz zadania numerowaną listą, żeby mógł się do` +
     ` nich odwołać numerem lub tytułem. Aby otworzyć konkretne zadanie w aplikacji użyj show_task (albo show_tasks` +

@@ -100,6 +100,18 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   // opens the mark-as-paid form; it never records the payment itself.
   mark_invoice_as_paid:         151000,
 
+  // --- issue a similar invoice (requires app to handle ISSUE_SIMILAR_INCOME intent) ---
+  // "Wystaw podobną" — tworzy NOWĄ fakturę z wypełnionego formularza (NIE mylić z duplikatem PDF,
+  // send_invoice_duplicate). Brand-new intent shipped on this feature branch, gated to the same
+  // upcoming release build as the other config-driven app intents. Always in_app_redirect.
+  issue_similar_invoice:        151000,
+
+  // --- issue a correction (requires app to handle ISSUE_INCOME_CORRECTION intent) ---
+  // Korekta faktury — dokument prawny. Brand-new intent shipped on this feature branch, gated to
+  // the same upcoming release build as the other config-driven app intents. Always in_app_redirect —
+  // the chat only opens the pre-filled correction form; it never computes or posts a correction.
+  create_correction:            151000,
+
   // --- mutating actions ---
   download_income_pdf:          0,
   mark_invoice_as_accounted:    0,

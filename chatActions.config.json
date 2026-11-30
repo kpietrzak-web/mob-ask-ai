@@ -80,6 +80,32 @@
       },
       "rationale": "Duplikat to akcja podstawowa — jak wysłanie faktury."
     },
+    "issue_similar_invoice": {
+      "label": "Wystawienie podobnej faktury",
+      "category": "key",
+      "execution": "app",
+      "intentType": "ISSUE_SIMILAR_INCOME",
+      "redirectType": "ISSUE_SIMILAR_INCOME",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Wystawienie podobnej faktury tworzy NOWĄ fakturę (z numerem z sekwencji, trafia do ksiąg) — jak create_invoice jest nieodwracalne. Czat nie liczy ani nie wystawia jej sam: zawsze otwiera wypełniony z faktury źródłowej formularz wystawienia podobnej (in_app_redirect na każdym poziomie), gdzie użytkownik sprawdza pozycje, daty i kwoty (liczy je aplikacja) i wystawia. To NIE jest duplikat PDF (send_invoice_duplicate)."
+    },
+    "create_correction": {
+      "label": "Wystawienie korekty",
+      "category": "key",
+      "execution": "app",
+      "intentType": "ISSUE_INCOME_CORRECTION",
+      "redirectType": "ISSUE_INCOME_CORRECTION",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Korekta to dokument prawny: korygowane kwoty, powód korekty oraz daty korekty VAT/PIT muszą być wybrane świadomie na wieloetapowym formularzu (z osobną sekwencją korekt), w którym aplikacja przelicza różnice względem oryginału. Dlatego czat NIGDY nie liczy ani nie wystawia korekty sam — zawsze otwiera wypełniony z faktury źródłowej formularz korekty (in_app_redirect na każdym poziomie automatyzacji), analogicznie do oznaczenia faktury jako opłaconej."
+    },
     "download_income_pdf": {
       "label": "Pobranie PDF faktury",
       "category": "basic",

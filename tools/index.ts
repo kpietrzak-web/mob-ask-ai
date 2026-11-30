@@ -33,6 +33,8 @@ import markInvoiceAsPaidTool from "./mark-invoice-as-paid";
 import unaccountInvoiceTool from "./unaccount-invoice";
 import sendInvoiceTool from "./send-invoice";
 import sendInvoiceDuplicateTool from "./send-invoice-duplicate";
+import issueSimilarInvoiceTool from "./issue-similar-invoice";
+import createCorrectionTool from "./create-correction";
 import sendInvoiceReminderTool from "./send-invoice-reminder";
 import editIncomeTool from "./edit-income";
 import showStatisticsTool from "./show-statistics";
@@ -92,6 +94,14 @@ const registry: Record<string, ToolDefinition> = {
   [unaccountInvoiceTool.schema.name]: unaccountInvoiceTool,
   [sendInvoiceTool.schema.name]: sendInvoiceTool,
   [sendInvoiceDuplicateTool.schema.name]: sendInvoiceDuplicateTool,
+  // UWAGA: "wystaw podobną" (NOWA faktura z formularza) — NIE mylić z send_invoice_duplicate
+  // (kopia PDF istniejącej faktury). Powiązane z aplikacją (scanner/src/intents → ISSUE_SIMILAR_INCOME,
+  // ekran issueInvoiceAgain). Zawsze in_app_redirect (wypełniony formularz wystawienia podobnej).
+  [issueSimilarInvoiceTool.schema.name]: issueSimilarInvoiceTool,
+  // UWAGA: korekta faktury — dokument prawny. Powiązane z aplikacją (scanner/src/intents →
+  // ISSUE_INCOME_CORRECTION, ekran issueInvoiceCorrection). Zawsze in_app_redirect — czat nigdy
+  // nie liczy ani nie wystawia korekty sam, tylko otwiera wypełniony formularz korekty.
+  [createCorrectionTool.schema.name]: createCorrectionTool,
   [sendInvoiceReminderTool.schema.name]: sendInvoiceReminderTool,
   [editIncomeTool.schema.name]: editIncomeTool,
   [showStatisticsTool.schema.name]: showStatisticsTool,
