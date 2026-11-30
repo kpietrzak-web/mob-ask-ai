@@ -49,6 +49,7 @@ import showKsefTool from "./show-ksef";
 import setFiltersTool from "./set-filters";
 import setAutomationLevelTool from "./set-automation-level";
 import changeLanguageTool from "./change-language";
+import changePinTool from "./change-pin";
 import closeVoiceChatTool from "./close-voice-chat";
 
 const registry: Record<string, ToolDefinition> = {
@@ -104,6 +105,9 @@ const registry: Record<string, ToolDefinition> = {
   [setAutomationLevelTool.schema.name]: setAutomationLevelTool,
   // UWAGA: powiązane z aplikacją (scanner/src/intents, I18n.ts) — zmiana języka interfejsu
   [changeLanguageTool.schema.name]: changeLanguageTool,
+  // UWAGA: powiązane z aplikacją (scanner/src/intents) — zawsze in_app_redirect; czat nigdy
+  // nie przyjmuje ani nie ustawia PINu, tylko przekierowuje na ekran zmiany PINu.
+  [changePinTool.schema.name]: changePinTool,
   [closeVoiceChatTool.schema.name]: closeVoiceChatTool,
 };
 

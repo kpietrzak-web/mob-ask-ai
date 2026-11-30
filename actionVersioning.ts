@@ -60,6 +60,12 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   // release build as the other config-driven app intents (set_filters / complete_task).
   change_language:              151000,
 
+  // --- PIN change (requires app to handle CHANGE_PIN intent; always in_app_redirect) ---
+  // Brand-new intent shipped on this feature branch, gated to the same upcoming release
+  // build as the other config-driven app intents. The chat only opens the PIN-change
+  // screen — it never accepts or sets an actual PIN value.
+  change_pin:                   151000,
+
   // --- assistant automation level change (requires app to handle SET_AUTOMATION_LEVEL intent) ---
   // Kept at 0 so it is testable on current dev builds. TODO: before shipping to
   // production, raise to the actual release build that includes the SET_AUTOMATION_LEVEL

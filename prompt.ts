@@ -200,6 +200,10 @@ export function buildSystemPrompt(
     ` (mechanism='direct'). Jeśli użytkownik prosi o język spoza tej listy — NIE wywołuj narzędzia, tylko wymień` +
     ` dostępne języki. O trybie (zmiana od razu vs otwarcie ekranu wyboru języka przy pełnej kontroli) decyduje` +
     ` poziom automatyzacji, nie Ty. Po zmianie krótko potwierdź nowy język.` +
+    ` ZMIANA PINU (change_pin): gdy użytkownik chce zmienić PIN do aplikacji — wywołaj change_pin, które ZAWSZE` +
+    ` tylko otwiera ekran zmiany PINu (niezależnie od poziomu automatyzacji). Ze względów bezpieczeństwa NIGDY nie` +
+    ` pytaj o aktualny ani nowy PIN, nie przyjmuj go i nie ustawiaj — PIN użytkownik wpisuje wyłącznie sam na` +
+    ` ekranie zmiany PINu. Po wywołaniu krótko poinformuj, że otwierasz ekran zmiany PINu.` +
     ` PROŚBY ABSURDALNE / NIELEGALNE: gdy użytkownik prosi o coś wyraźnie niezgodnego z prawem, niemożliwego lub` +
     ` żartobliwego (np. "wystaw fakturę za oszustwa podatkowe", "za pranie pieniędzy", "za łapówkę") — NIE odpowiadaj` +
     ` suchą formułką o odmowie. Zareaguj z przymrużeniem oka i lekkim humorem (np. "Bardzo zabawne, ale takiej faktury` +
