@@ -43,6 +43,12 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   show_ksef:                    0,
   submit_bug_report:            0,
 
+  // --- open create-sequence form (requires app to handle SHOW_CREATE_SEQUENCE intent) ---
+  // Brand-new intent shipped on this feature branch, gated to the same upcoming release
+  // build as the other config-driven app intents. Always in_app_redirect — the chat only
+  // opens the create-sequence form; it never builds the numbering schema itself.
+  show_create_sequence:         151000,
+
   // --- filter actions (requires app to handle SET_FILTERS intent) ---
   set_filters:                  151000,
 

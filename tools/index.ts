@@ -44,6 +44,7 @@ import showContractorsTool from "./show-contractors";
 import showContractorTool from "./show-contractor";
 import editContractorTool from "./edit-contractor";
 import showSequencesTool from "./show-sequences";
+import createInvoiceSequenceTool from "./create-invoice-sequence";
 import submitBugReportTool from "./submit-bug-report";
 import showKsefTool from "./show-ksef";
 import setFiltersTool from "./set-filters";
@@ -97,6 +98,9 @@ const registry: Record<string, ToolDefinition> = {
   [showContractorTool.schema.name]: showContractorTool,
   [editContractorTool.schema.name]: editContractorTool,
   [showSequencesTool.schema.name]: showSequencesTool,
+  // UWAGA: powiązane z aplikacją (scanner/src/intents) — zawsze in_app_redirect; czat nigdy
+  // nie buduje schematu sekwencji sam, tylko przekierowuje na formularz tworzenia sekwencji.
+  [createInvoiceSequenceTool.schema.name]: createInvoiceSequenceTool,
   [submitBugReportTool.schema.name]: submitBugReportTool,
   [showKsefTool.schema.name]: showKsefTool,
   // UWAGA: dodanie nowego narzędzia wymaga aktualizacji actionVersioning.ts (minVersion)
