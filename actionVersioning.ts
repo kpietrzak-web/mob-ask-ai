@@ -66,6 +66,12 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   // screen — it never accepts or sets an actual PIN value.
   change_pin:                   151000,
 
+  // --- open invoice settings screen (requires app to handle SHOW_INVOICE_SETTINGS intent) ---
+  // Brand-new intent shipped on this feature branch, gated to the same upcoming release
+  // build as the other config-driven app intents. Always in_app_redirect — the chat only
+  // opens the invoice-settings screen; it never changes a setting value itself.
+  show_invoice_settings:        151000,
+
   // --- assistant automation level change (requires app to handle SET_AUTOMATION_LEVEL intent) ---
   // Kept at 0 so it is testable on current dev builds. TODO: before shipping to
   // production, raise to the actual release build that includes the SET_AUTOMATION_LEVEL

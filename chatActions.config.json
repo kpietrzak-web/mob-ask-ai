@@ -222,6 +222,19 @@
         "more_control": "in_app_redirect"
       },
       "rationale": "PIN zabezpiecza dostęp do aplikacji, więc czat NIGDY nie zmienia go sam i nigdy nie przyjmuje ani nie przekazuje wartości PINu — zawsze tylko przekierowuje użytkownika na ekran zmiany PINu (in_app_redirect na każdym poziomie automatyzacji), gdzie samodzielnie wpisuje i zatwierdza nowy PIN."
+    },
+    "show_invoice_settings": {
+      "label": "Ustawienia faktur",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "SHOW_INVOICE_SETTINGS",
+      "redirectType": "SHOW_INVOICE_SETTINGS",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Otwarcie ekranu ustawień faktur to z natury przekierowanie — czat nie zmienia ustawień sam, bo preferencja (np. domyślne liczenie netto/brutto) jest ustawieniem lokalnym urządzenia, które użytkownik wybiera i zapisuje na ekranie. Dlatego in_app_redirect na każdym poziomie automatyzacji."
     }
   }
 }

@@ -50,6 +50,7 @@ import setFiltersTool from "./set-filters";
 import setAutomationLevelTool from "./set-automation-level";
 import changeLanguageTool from "./change-language";
 import changePinTool from "./change-pin";
+import showInvoiceSettingsTool from "./show-invoice-settings";
 import closeVoiceChatTool from "./close-voice-chat";
 
 const registry: Record<string, ToolDefinition> = {
@@ -108,6 +109,9 @@ const registry: Record<string, ToolDefinition> = {
   // UWAGA: powiązane z aplikacją (scanner/src/intents) — zawsze in_app_redirect; czat nigdy
   // nie przyjmuje ani nie ustawia PINu, tylko przekierowuje na ekran zmiany PINu.
   [changePinTool.schema.name]: changePinTool,
+  // UWAGA: powiązane z aplikacją (scanner/src/intents) — zawsze in_app_redirect; czat nigdy
+  // nie zmienia ustawień faktur sam, tylko przekierowuje na ekran ustawień faktur.
+  [showInvoiceSettingsTool.schema.name]: showInvoiceSettingsTool,
   [closeVoiceChatTool.schema.name]: closeVoiceChatTool,
 };
 
