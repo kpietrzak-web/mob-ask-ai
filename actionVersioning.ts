@@ -49,6 +49,12 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   // --- task actions (requires app to handle COMPLETE_TASK intent) ---
   complete_task:                151000,
 
+  // --- add bank account (requires app to handle ADD_BANK_ACCOUNT intent) ---
+  // Brand-new intent shipped on this feature branch, gated to the same upcoming release
+  // build as the other config-driven app intents. Availability is ALSO gated per-org by
+  // the enableAddingBankAccounts feature (featureConfig.ts / X-Enabled-Features header).
+  add_bank_account:             151000,
+
   // --- app language change (requires app to handle CHANGE_LANGUAGE intent) ---
   // Brand-new intent shipped on this feature branch, so gated to the same upcoming
   // release build as the other config-driven app intents (set_filters / complete_task).

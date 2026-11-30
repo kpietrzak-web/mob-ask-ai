@@ -7,6 +7,7 @@ import { chatTools, runToolForModel } from "./tools";
 import type { ApiContext } from "./tools/types";
 import { getAvailableActions, isValidBuildCode, isOutdated, getMissingFeatures, parseBuildCode, FALLBACK_BUILD, LATEST_BUILD } from "./actionVersioning";
 import { resolveAutomationLevel } from "./automationLevels";
+import { parseEnabledFeaturesHeader, filterToolsByFeatures } from "./featureConfig";
 import { devLog, devWarn } from "./logger";
 import { recordUsage, computeChatCost, actionCategories, hashRef, newId } from "./usage";
 import { trackGaEvent, type GaIdentity, type GaParams } from "./analytics";
@@ -49,6 +50,15 @@ export async function chatHandler(req: Request, res: Response) {
   const rawAppVersion = req.headers["x-app-version"] as string | undefined;
   const userBuild = parseBuildCode(rawAppVersion) ?? FALLBACK_BUILD;
   const availableActions = getAvailableActions(rawAppVersion);
+  // Per-organization feature gating. The app advertises its enabled features (e.g.
+  // enableAddingBankAccounts) in X-Enabled-Features — authoritative. Fails closed when
+  // absent. Feature-gated actions (e.g. add_bank_account) are dropped for orgs without them.
+  const enabledFeatures = parseEnabledFeaturesHeader(req.headers["x-enabled-features"] as string | undefined);
+  // Tools allowed by the org's features (used both to offer tools and to gate `emit`).
+  const featureAllowedTools = filterToolsByFeatures(
+    chatTools.map((t) => t.name),
+    enabledFeatures,
+  );
 
   // Usage-logging context (no PII). conversation/message ids come from the app
   // if it sends them, otherwise each request is treated as its own turn.
@@ -96,6 +106,11 @@ export async function chatHandler(req: Request, res: Response) {
       devWarn(`[version] blocking action '${e.actionId}' for build=${userBuild}`);
       return;
     }
+    // Feature gate (defence-in-depth): never emit an action the org's features disallow.
+    if (e.type !== "refresh" && e.actionId && !featureAllowedTools.has(e.actionId)) {
+      devWarn(`[feature] blocking action '${e.actionId}' — org lacks required feature`);
+      return;
+    }
     sse.action(event);
   }};
 
@@ -113,7 +128,9 @@ export async function chatHandler(req: Request, res: Response) {
     : `| build: missing (fallback ${FALLBACK_BUILD})`;
   devLog("[user]", latestUserMessage?.content, "| api:", apiUrl, screenLog, buildLog);
 
-  const versionedChatTools = chatTools.filter((t) => availableActions.has(t.name));
+  const versionedChatTools = chatTools.filter(
+    (t) => availableActions.has(t.name) && featureAllowedTools.has(t.name),
+  );
   const missingFeatures = getMissingFeatures(userBuild);
   const outdated = isOutdated(userBuild);
 

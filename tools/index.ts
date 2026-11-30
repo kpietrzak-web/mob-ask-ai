@@ -22,6 +22,7 @@ import referralTool from "./referral";
 import referralInvitationsTool from "./referral-invitations";
 import companyGusTool from "./company-gus";
 import createContractorTool from "./create-contractor";
+import addBankAccountTool from "./add-bank-account";
 import suggestReplyTool from "./suggest-reply";
 import createInvoiceTool from "./create-invoice";
 import openInvoiceTool from "./open-invoice";
@@ -70,6 +71,9 @@ const registry: Record<string, ToolDefinition> = {
   [referralInvitationsTool.schema.name]: referralInvitationsTool,
   [companyGusTool.schema.name]: companyGusTool,
   [createContractorTool.schema.name]: createContractorTool,
+  // UWAGA: akcja dostępna tylko dla organizacji z funkcją enableAddingBankAccounts
+  // (featureConfig.ts + nagłówek X-Enabled-Features); powiązane z aplikacją (scanner/src/intents).
+  [addBankAccountTool.schema.name]: addBankAccountTool,
   [suggestReplyTool.schema.name]: suggestReplyTool,
   [createInvoiceTool.schema.name]: createInvoiceTool,
   [openInvoiceTool.schema.name]: openInvoiceTool,

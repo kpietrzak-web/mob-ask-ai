@@ -6,6 +6,7 @@ import { buildVoiceInstructions, parseScreenContext, type ScreenContext } from "
 import { realtimeTools, runToolForModel } from "./tools";
 import type { ApiContext } from "./tools/types";
 import { parseBuildCode } from "./actionVersioning";
+import { parseEnabledFeaturesHeader, filterToolsByFeatures } from "./featureConfig";
 import { resolveAutomationLevel } from "./automationLevels";
 import { devLog } from "./logger";
 import { recordUsage, computeRealtimeCost, actionCategories, hashRef, newId } from "./usage";
@@ -117,11 +118,30 @@ function handleSession(client: WebSocket, req: IncomingMessage, url: URL) {
 
   const { level: voiceAutomationLevel } = resolveAutomationLevel(header(req, "x-automation-level"));
 
+  // Per-organization feature gating (mirrors the text chat). The app advertises its enabled
+  // features via X-Enabled-Features; feature-gated tools (e.g. add_bank_account) are dropped
+  // for orgs that lack them. Fails closed. (Build gating stays on the text path; voice keeps
+  // offering the rest of the tool set as before.)
+  const voiceEnabledFeatures = parseEnabledFeaturesHeader(header(req, "x-enabled-features"));
+  const voiceFeatureAllowedTools = filterToolsByFeatures(
+    realtimeTools.map((t) => t.name).filter((n): n is string => typeof n === "string"),
+    voiceEnabledFeatures,
+  );
+  const sessionTools = realtimeTools.filter((t) => !t.name || voiceFeatureAllowedTools.has(t.name));
+
   const ctx: ApiContext = {
     token,
     apiUrl,
     automationLevel: voiceAutomationLevel,
-    emit: (action) => sendClient({ type: "mob.action", action }),
+    emit: (action) => {
+      // Feature gate (defence-in-depth): never emit an action the org's features disallow.
+      const a = action as { type?: string; actionId?: string };
+      if (a?.type !== "refresh" && a?.actionId && !voiceFeatureAllowedTools.has(a.actionId)) {
+        devLog(`${tag} [feature] blocking action '${a.actionId}' — org lacks required feature`);
+        return;
+      }
+      sendClient({ type: "mob.action", action });
+    },
   };
 
   const upstream = new WebSocket(
@@ -259,7 +279,7 @@ function handleSession(client: WebSocket, req: IncomingMessage, url: URL) {
               voice: config.realtimeVoice,
             },
           },
-          tools: realtimeTools,
+          tools: sessionTools,
           tool_choice: "auto",
         },
       }));

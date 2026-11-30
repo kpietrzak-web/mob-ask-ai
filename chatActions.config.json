@@ -28,6 +28,19 @@
       },
       "rationale": "Dodanie kontrahenta jest edytowalne i mniej ryzykowne niż wystawienie faktury (dane zwykle z GUS), więc na maksymalnej automatyzacji czat zapisuje sam; na poziomie pośrednim pokazuje podsumowanie do potwierdzenia; przy pełnej kontroli otwiera formularz."
     },
+    "add_bank_account": {
+      "label": "Dodanie konta bankowego",
+      "category": "key",
+      "execution": "app",
+      "intentType": "ADD_BANK_ACCOUNT",
+      "redirectType": "ADD_BANK_ACCOUNT",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Dodanie konta bankowego to wprowadzanie danych finansowych, gdzie poprawność numeru konta jest krytyczna: aplikacja normalizuje IBAN (prefiks kraju z konfiguracji portalu) i sprawdza duplikaty w natywnym formularzu, więc zawsze otwieramy wypełniony formularz do sprawdzenia i zatwierdzenia przez użytkownika — niezależnie od poziomu. Dostępne wyłącznie dla organizacji z funkcją enableAddingBankAccounts."
+    },
     "send_invoice": {
       "label": "Wysłanie faktury e-mailem",
       "category": "basic",
