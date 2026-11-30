@@ -183,6 +183,19 @@
         "more_control": "in_app_redirect"
       },
       "rationale": "Zgłoszenie błędu/sugestii jest odwracalne i niskiego ryzyka, więc na wyższych poziomach automatyzacji czat wysyła je sam; przy pełnej kontroli otwieramy formularz zgłoszenia."
+    },
+    "change_language": {
+      "label": "Zmiana języka aplikacji",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "CHANGE_LANGUAGE",
+      "redirectType": "CHANGE_LANGUAGE",
+      "modes": {
+        "more_automation": "self_execute",
+        "balanced": "self_execute",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Zmiana języka interfejsu jest niskiego ryzyka i natychmiast odwracalna (użytkownik od razu widzi efekt i może cofnąć), więc na wyższych poziomach automatyzacji czat zmienia język sam; przy pełnej kontroli otwiera ekran wyboru języka z zaznaczonym językiem, żeby użytkownik zatwierdził sam."
     }
   }
 }

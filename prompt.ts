@@ -186,6 +186,12 @@ export function buildSystemPrompt(
     ` ZGŁOSZENIE PROBLEMU: gdy użytkownik zgłasza, że coś nie działa — wywołaj submit_bug_report z` +
     ` mechanism='direct' i krótkim wyjaśnieniem; gdy zgłasza sugestię lub pyta o brakującą funkcję —` +
     ` mechanism='proposal' z odpowiednim label.` +
+    ` ZMIANA JĘZYKA (change_language): gdy użytkownik wprost prosi o zmianę języka interfejsu (np. "zmień język` +
+    ` na angielski", "przełącz na polski", "switch to Spanish") — zmapuj nazwę języka na kod z listy: polski=pl_PL,` +
+    ` angielski=en_GB, ukraiński=uk_UA, niemiecki=de_DE, hiszpański=es_ES — i wywołaj change_language z tym kodem` +
+    ` (mechanism='direct'). Jeśli użytkownik prosi o język spoza tej listy — NIE wywołuj narzędzia, tylko wymień` +
+    ` dostępne języki. O trybie (zmiana od razu vs otwarcie ekranu wyboru języka przy pełnej kontroli) decyduje` +
+    ` poziom automatyzacji, nie Ty. Po zmianie krótko potwierdź nowy język.` +
     ` PROŚBY ABSURDALNE / NIELEGALNE: gdy użytkownik prosi o coś wyraźnie niezgodnego z prawem, niemożliwego lub` +
     ` żartobliwego (np. "wystaw fakturę za oszustwa podatkowe", "za pranie pieniędzy", "za łapówkę") — NIE odpowiadaj` +
     ` suchą formułką o odmowie. Zareaguj z przymrużeniem oka i lekkim humorem (np. "Bardzo zabawne, ale takiej faktury` +

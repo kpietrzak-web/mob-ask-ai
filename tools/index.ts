@@ -47,6 +47,7 @@ import submitBugReportTool from "./submit-bug-report";
 import showKsefTool from "./show-ksef";
 import setFiltersTool from "./set-filters";
 import setAutomationLevelTool from "./set-automation-level";
+import changeLanguageTool from "./change-language";
 import closeVoiceChatTool from "./close-voice-chat";
 
 const registry: Record<string, ToolDefinition> = {
@@ -97,6 +98,8 @@ const registry: Record<string, ToolDefinition> = {
   [setFiltersTool.schema.name]: setFiltersTool,
   // UWAGA: powiązane z aplikacją (scanner/src/intents) i automationLevels.ts
   [setAutomationLevelTool.schema.name]: setAutomationLevelTool,
+  // UWAGA: powiązane z aplikacją (scanner/src/intents, I18n.ts) — zmiana języka interfejsu
+  [changeLanguageTool.schema.name]: changeLanguageTool,
   [closeVoiceChatTool.schema.name]: closeVoiceChatTool,
 };
 

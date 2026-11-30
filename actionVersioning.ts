@@ -49,6 +49,11 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   // --- task actions (requires app to handle COMPLETE_TASK intent) ---
   complete_task:                151000,
 
+  // --- app language change (requires app to handle CHANGE_LANGUAGE intent) ---
+  // Brand-new intent shipped on this feature branch, so gated to the same upcoming
+  // release build as the other config-driven app intents (set_filters / complete_task).
+  change_language:              151000,
+
   // --- assistant automation level change (requires app to handle SET_AUTOMATION_LEVEL intent) ---
   // Kept at 0 so it is testable on current dev builds. TODO: before shipping to
   // production, raise to the actual release build that includes the SET_AUTOMATION_LEVEL
