@@ -78,6 +78,12 @@ export const CHAT_ACTIONS_MIN_BUILD: Record<string, number> = {
   // opens the invoice-settings screen; it never changes a setting value itself.
   show_invoice_settings:        151000,
 
+  // --- open KSeF notification-settings screen (requires app to handle SHOW_KSEF_NOTIFICATION_SETTINGS intent) ---
+  // Brand-new intent shipped on this feature branch, gated to the same upcoming release
+  // build as the other config-driven app intents. Always in_app_redirect — the chat only
+  // opens the KSeF notification-settings screen; it never changes a notification toggle itself.
+  show_ksef_notification_settings: 151000,
+
   // --- open referral-program screen (requires app to handle SHOW_REFERRAL intent) ---
   // Brand-new intent shipped on this feature branch, gated to the same upcoming release
   // build as the other config-driven app intents. Always in_app_redirect — the chat only

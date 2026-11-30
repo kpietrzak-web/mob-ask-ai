@@ -237,6 +237,13 @@ export function buildSystemPrompt(
     ` show_invoice_settings, które ZAWSZE tylko otwiera ekran ustawień faktur (niezależnie od poziomu` +
     ` automatyzacji). Czat NIE zmienia tych ustawień sam — użytkownik wybiera i zapisuje preferencję na` +
     ` ekranie. Po wywołaniu krótko poinformuj, że otwierasz ekran ustawień faktur.` +
+    ` USTAWIENIA NOTYFIKACJI KSEF (show_ksef_notification_settings): gdy użytkownik chce zmienić` +
+    ` ustawienia powiadomień e-mail KSeF (np. powiadomienia o fakturach sprzedaży / kosztowych, o wysłaniu` +
+    ` dokumentu do KSeF, raport dzienny, powiadomienie o braku dokumentów) albo pyta jak to zrobić —` +
+    ` wywołaj show_ksef_notification_settings, które ZAWSZE tylko otwiera ekran powiadomień KSeF (niezależnie` +
+    ` od poziomu automatyzacji). Czat NIE zmienia tych ustawień sam — użytkownik włącza / wyłącza` +
+    ` poszczególne powiadomienia i zapisuje je na ekranie. Po wywołaniu krótko poinformuj, że otwierasz` +
+    ` ekran powiadomień KSeF.` +
     ` ZARZĄDZANIE SEKWENCJAMI (numeracja / serie faktur): gdy użytkownik chce ZOBACZYĆ sekwencje numeracji` +
     ` lub zmienić domyślną — wywołaj show_sequences (otwiera listę sekwencji). Gdy chce DODAĆ/STWORZYĆ nową` +
     ` sekwencję albo zmienić schemat numeracji (np. dodać miesiąc, zmienić symbol, długość numeru kolejnego) —` +

@@ -275,6 +275,19 @@
       },
       "rationale": "Otwarcie ekranu ustawień faktur to z natury przekierowanie — czat nie zmienia ustawień sam, bo preferencja (np. domyślne liczenie netto/brutto) jest ustawieniem lokalnym urządzenia, które użytkownik wybiera i zapisuje na ekranie. Dlatego in_app_redirect na każdym poziomie automatyzacji."
     },
+    "show_ksef_notification_settings": {
+      "label": "Powiadomienia KSeF",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "SHOW_KSEF_NOTIFICATION_SETTINGS",
+      "redirectType": "SHOW_KSEF_NOTIFICATION_SETTINGS",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Otwarcie ekranu powiadomień e-mail KSeF to z natury przekierowanie — czat nie zmienia tych ustawień sam, bo każde powiadomienie (faktury sprzedaży, faktury kosztowe, wysłanie dokumentu do KSeF, raport dzienny, brak dokumentów) to osobny przełącznik, który użytkownik włącza / wyłącza i zapisuje na ekranie. Dlatego in_app_redirect na każdym poziomie automatyzacji."
+    },
     "show_referral": {
       "label": "Program poleceń",
       "category": "basic",

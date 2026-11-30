@@ -55,6 +55,7 @@ import setAutomationLevelTool from "./set-automation-level";
 import changeLanguageTool from "./change-language";
 import changePinTool from "./change-pin";
 import showInvoiceSettingsTool from "./show-invoice-settings";
+import showKsefNotificationSettingsTool from "./show-ksef-notification-settings";
 import showReferralTool from "./show-referral";
 import closeVoiceChatTool from "./close-voice-chat";
 
@@ -132,6 +133,9 @@ const registry: Record<string, ToolDefinition> = {
   // UWAGA: powiązane z aplikacją (scanner/src/intents) — zawsze in_app_redirect; czat nigdy
   // nie zmienia ustawień faktur sam, tylko przekierowuje na ekran ustawień faktur.
   [showInvoiceSettingsTool.schema.name]: showInvoiceSettingsTool,
+  // UWAGA: powiązane z aplikacją (scanner/src/intents) — zawsze in_app_redirect; czat nigdy
+  // nie zmienia ustawień powiadomień KSeF sam, tylko przekierowuje na ekran powiadomień KSeF.
+  [showKsefNotificationSettingsTool.schema.name]: showKsefNotificationSettingsTool,
   // UWAGA: powiązane z aplikacją (scanner/src/intents) — zawsze in_app_redirect; czat nigdy
   // nie wysyła zaproszeń sam, tylko przekierowuje na ekran programu poleceń.
   [showReferralTool.schema.name]: showReferralTool,
