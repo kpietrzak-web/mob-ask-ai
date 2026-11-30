@@ -15,6 +15,7 @@ import { Sentry } from "./config";
 import type { ApiContext } from "./tools/types";
 import { getActionConfig } from "./chatActions";
 import { writeInvoiceFromSummary, type InvoiceSummary } from "./tools/create-invoice";
+import { writeInvoiceEditFromSummary, type InvoiceEditSummary } from "./tools/edit-income";
 import { writeContractorFromData } from "./tools/create-contractor";
 import { writeSendInvoice } from "./tools/send-invoice";
 
@@ -22,6 +23,7 @@ type Writer = (payload: Record<string, unknown>, ctx: ApiContext) => Promise<unk
 
 const SERVER_WRITERS: Record<string, Writer> = {
   create_invoice: (payload, ctx) => writeInvoiceFromSummary(payload as unknown as InvoiceSummary, ctx),
+  edit_income: (payload, ctx) => writeInvoiceEditFromSummary(payload as unknown as InvoiceEditSummary, ctx),
   create_contractor: (payload, ctx) => writeContractorFromData(payload, ctx),
   send_invoice: (payload, ctx) => writeSendInvoice(payload, ctx),
 };

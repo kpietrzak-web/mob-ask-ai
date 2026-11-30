@@ -122,15 +122,15 @@
     "edit_income": {
       "label": "Edycja faktury",
       "category": "key",
-      "execution": "app",
+      "execution": "server",
       "intentType": "EDIT_INCOME",
       "redirectType": null,
       "modes": {
-        "more_automation": "in_app_redirect",
-        "balanced": "in_app_redirect",
+        "more_automation": "confirm",
+        "balanced": "confirm",
         "more_control": "in_app_redirect"
       },
-      "rationale": "Edycja z natury wymaga interakcji użytkownika w formularzu, więc zawsze otwiera wypełniony formularz niezależnie od poziomu."
+      "rationale": "Edycja faktury jak wystawianie faktur — ta sama logika trybów co create_invoice: na maks./pośrednim poziomie potwierdzenie (serwer pobiera bieżącą fakturę, nakłada zmiany i liczy podsumowanie, a po potwierdzeniu zapisuje przez PUT /invoices), przy pełnej kontroli otwarcie formularza edycji w aplikacji (intent EDIT_INCOME)."
     },
     "edit_contractor": {
       "label": "Edycja kontrahenta",
@@ -152,11 +152,11 @@
       "intentType": "SET_FILTERS",
       "redirectType": null,
       "modes": {
-        "more_automation": "self_execute",
-        "balanced": "self_execute",
-        "more_control": "self_execute"
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
       },
-      "rationale": "Filtry to wyłącznie zmiana widoku listy (nic nie zapisujemy w danych), więc zawsze stosujemy je od razu — niezależnie od poziomu."
+      "rationale": "Czat przenosi użytkownika na listę przychodów/wydatków i tam nakłada filtry (przekierowanie), zamiast po cichu stosować je w tle — niezależnie od poziomu."
     },
     "submit_bug_report": {
       "label": "Zgłoszenie błędu / sugestii",
@@ -165,11 +165,11 @@
       "intentType": "SUBMIT_BUG_REPORT",
       "redirectType": null,
       "modes": {
-        "more_automation": "in_app_redirect",
-        "balanced": "in_app_redirect",
+        "more_automation": "self_execute",
+        "balanced": "self_execute",
         "more_control": "in_app_redirect"
       },
-      "rationale": "Zgłoszenie wymaga treści od użytkownika, więc zawsze otwieramy formularz zgłoszenia."
+      "rationale": "Zgłoszenie błędu/sugestii jest odwracalne i niskiego ryzyka, więc na wyższych poziomach automatyzacji czat wysyła je sam; przy pełnej kontroli otwieramy formularz zgłoszenia."
     }
   }
 }
