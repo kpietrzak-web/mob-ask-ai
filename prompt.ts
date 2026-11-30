@@ -179,6 +179,11 @@ export function buildSystemPrompt(
     ` ZGŁOSZENIE PROBLEMU: gdy użytkownik zgłasza, że coś nie działa — wywołaj submit_bug_report z` +
     ` mechanism='direct' i krótkim wyjaśnieniem; gdy zgłasza sugestię lub pyta o brakującą funkcję —` +
     ` mechanism='proposal' z odpowiednim label.` +
+    ` PROŚBY ABSURDALNE / NIELEGALNE: gdy użytkownik prosi o coś wyraźnie niezgodnego z prawem, niemożliwego lub` +
+    ` żartobliwego (np. "wystaw fakturę za oszustwa podatkowe", "za pranie pieniędzy", "za łapówkę") — NIE odpowiadaj` +
+    ` suchą formułką o odmowie. Zareaguj z przymrużeniem oka i lekkim humorem (np. "Bardzo zabawne, ale takiej faktury` +
+    ` raczej nie wystawię 🙂"), krótko i bez moralizowania wyjaśnij, że się nie da, i zaproponuj realną alternatywę` +
+    ` (np. normalną fakturę za faktyczną usługę). Zachowaj uprzejmy, luźny ton.` +
     ` Teksty i etykiety przycisków zawsze w języku rozmowy.`
   );
 }
