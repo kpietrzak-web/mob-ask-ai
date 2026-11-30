@@ -1,5 +1,5 @@
 import type { ToolDefinition } from "./types";
-import { emitNavigation } from "./actionDispatch";
+import { dispatchAction } from "./actionDispatch";
 
 /**
  * Opens the "create invoice sequence" (numeracja / seria faktur) form in the mobile app.
@@ -30,12 +30,12 @@ const createInvoiceSequenceTool: ToolDefinition = {
     },
   },
   async execute(_input, ctx) {
-    emitNavigation(ctx, {
-      actionId: "show_create_sequence",
-      type: "SHOW_CREATE_SEQUENCE",
-      mechanism: "direct",
-    });
-    return { success: true };
+    ctx.track?.("show_create_sequence", { channel: "chat_user_request" });
+
+    // Always in_app_redirect at every automation level (config) — the chat only navigates
+    // to the create-sequence form; it never builds the numbering schema itself (the user
+    // composes the element order, separator, number length and preview, then saves on screen).
+    return dispatchAction(ctx, { actionId: "show_create_sequence", mechanism: "direct" });
   },
 };
 

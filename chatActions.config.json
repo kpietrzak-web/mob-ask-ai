@@ -262,6 +262,19 @@
       },
       "rationale": "PIN zabezpiecza dostęp do aplikacji, więc czat NIGDY nie zmienia go sam i nigdy nie przyjmuje ani nie przekazuje wartości PINu — zawsze tylko przekierowuje użytkownika na ekran zmiany PINu (in_app_redirect na każdym poziomie automatyzacji), gdzie samodzielnie wpisuje i zatwierdza nowy PIN."
     },
+    "show_create_sequence": {
+      "label": "Utworzenie serii numeracji faktur",
+      "category": "basic",
+      "execution": "app",
+      "intentType": "SHOW_CREATE_SEQUENCE",
+      "redirectType": "SHOW_CREATE_SEQUENCE",
+      "modes": {
+        "more_automation": "in_app_redirect",
+        "balanced": "in_app_redirect",
+        "more_control": "in_app_redirect"
+      },
+      "rationale": "Otwarcie formularza tworzenia serii numeracji faktur to z natury przekierowanie — czat nie buduje schematu numeracji sam, bo użytkownik sam układa kolejność elementów (symbol, rok, miesiąc, numer kolejny), ustawia separator, długość numeru i podgląd przykładu, a następnie zapisuje serię na ekranie. Dlatego in_app_redirect na każdym poziomie automatyzacji."
+    },
     "show_invoice_settings": {
       "label": "Ustawienia faktur",
       "category": "basic",
