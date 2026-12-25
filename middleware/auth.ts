@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
+import { validateToken } from "./tokenValidation";
 
 function unauthorized(res: Response): void {
   res.status(401).json({ error: "unauthorized" });
@@ -18,9 +19,9 @@ function safeEqual(a: string, b: string): boolean {
 /**
  * Validates:
  * 1. X-App-Key header matches APP_KEY env var (timing-safe).
- * 2. Authorization: Bearer <token> header is present and non-empty.
+ * 2. Authorization: Bearer <token> header is present and the accounting API does not reject it.
  */
-export function authMiddleware(req: Request, res: Response, next: NextFunction): void {
+export async function authMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
   const appKey = process.env.APP_KEY ?? "";
   if (!appKey) {
     // Server misconfiguration — treat as locked down.
@@ -37,6 +38,12 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
   const authHeader = req.headers["authorization"] ?? "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
   if (!token) {
+    unauthorized(res);
+    return;
+  }
+
+  const apiUrl = (req.headers["x-api-url"] as string) ?? "";
+  if ((await validateToken(token, apiUrl)) === "invalid") {
     unauthorized(res);
     return;
   }
