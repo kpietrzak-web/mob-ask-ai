@@ -42,6 +42,10 @@ export const config = {
   realtimeModel: env("OPENAI_REALTIME_MODEL", "gpt-realtime"),
   realtimeVoice: env("OPENAI_REALTIME_VOICE", "marin"),
   realtimeTranscriptionModel: env("OPENAI_REALTIME_TRANSCRIPTION_MODEL", "gpt-4o-transcribe"),
+  /** New voice connections per minute from one IP. High, because a mobile network shares one IP between many users. */
+  realtimeMaxConnectionsPerMinute: Number(env("REALTIME_MAX_CONNECTIONS_PER_MINUTE", "60")),
+  /** Open voice sessions per user; the app itself needs up to two (voice chat and voice search) on one device. */
+  realtimeMaxSessionsPerUser: Number(env("REALTIME_MAX_SESSIONS_PER_USER", "4")),
   realtimeUrl: env("OPENAI_REALTIME_URL", "wss://api.openai.com/v1/realtime"),
 };
 

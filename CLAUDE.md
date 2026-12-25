@@ -45,6 +45,10 @@ Captures token usage + computed USD cost per model invocation and writes raw eve
 - Files: `usage/pricing.ts` (versioned OpenAI price table — update via PR on price changes), `usage/actionCategories.ts` (tool→action-category map), `usage/usageLogger.ts` (pg pool + buffered writer), `usage/schema.sql` (table DDL, also applied on startup), `usage/types.ts`.
 - Full analysis & rationale: `~/Desktop/analiza-pomiaru-tokenow-czat-ai.md`.
 
+## Access control
+
+`middleware/auth.ts` (HTTP) and `realtime.ts` (WebSocket) check `X-App-Key` and the user's token. The key ships in the app, so it is not a secret. The token is checked with `GET {X-Api-Url}/user-info` (`middleware/tokenValidation.ts`, cached); only a clear `auth.invalid_token` rejects the request, anything else (outage, timeout, 403) lets the user in. `X-Api-Url` has no allowlist, so a caller who points it at their own server passes this check; rate limits are what bounds that. Voice limits live in `middleware/voiceLimits.ts`.
+
 ## Architecture
 
 ### Text chat request flow

@@ -10,6 +10,9 @@ void initUsageLogger();
 
 const app = express();
 
+// nginx runs on the same host; without this every user has the IP 127.0.0.1 and shares one rate limit.
+app.set("trust proxy", "loopback");
+
 app.use(express.json({ limit: "1mb" }));
 
 app.use(

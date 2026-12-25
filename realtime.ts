@@ -7,6 +7,8 @@ import { realtimeTools, runToolForModel } from "./tools";
 import type { ApiContext } from "./tools/types";
 import { parseBuildCode } from "./actionVersioning";
 import { devLog } from "./logger";
+import { validateToken } from "./middleware/tokenValidation";
+import { createConnectionRateLimiter, createSessionRegistry } from "./middleware/voiceLimits";
 import { recordUsage, computeRealtimeCost, actionCategories, hashRef, newId } from "./usage";
 import type { RealtimeTokenUsage } from "./usage/pricing";
 
@@ -43,6 +45,16 @@ function header(req: IncomingMessage, name: string): string | undefined {
   return Array.isArray(v) ? v[0] : v;
 }
 
+const allowConnection = createConnectionRateLimiter(config.realtimeMaxConnectionsPerMinute);
+const userSessions = createSessionRegistry<WebSocket>(config.realtimeMaxSessionsPerUser, (ws) =>
+  ws.close(1008, "too many sessions")
+);
+
+/** Client IP: the last X-Forwarded-For entry is the one added by our own nginx. */
+function clientIp(req: IncomingMessage): string {
+  return header(req, "x-forwarded-for")?.split(",").at(-1)?.trim() || req.socket.remoteAddress || "";
+}
+
 export function attachRealtime(server: Server) {
   const wss = new WebSocketServer({ noServer: true });
 
@@ -69,6 +81,13 @@ export function attachRealtime(server: Server) {
       return;
     }
 
+    if (!allowConnection(clientIp(req))) {
+      devLog(`[realtime] rejected upgrade — too many connections`);
+      socket.write("HTTP/1.1 429 Too Many Requests\r\nContent-Length: 0\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+
     // Validate that an auth token is present.
     const authHeader = header(req, "authorization") ?? "";
     const tokenFromQuery = url.searchParams.get("token") ?? "";
@@ -88,7 +107,6 @@ export function attachRealtime(server: Server) {
 function handleSession(client: WebSocket, req: IncomingMessage, url: URL) {
   // Headers are preferred (React Native: new WebSocket(url, undefined, { headers })).
   // Query params are a fallback for clients that cannot set headers.
-  // tu: sprawdź token użytkownika i limit
   const token =
     (header(req, "authorization") ?? "").replace("Bearer ", "") || url.searchParams.get("token") || "";
   const apiUrl = header(req, "x-api-url") ?? url.searchParams.get("apiUrl") ?? "";
@@ -140,6 +158,17 @@ function handleSession(client: WebSocket, req: IncomingMessage, url: URL) {
       }
     }
   };
+
+  const sessionUser = hashRef(token) ?? "";
+  userSessions.add(sessionUser, client);
+  client.on("close", () => userSessions.remove(sessionUser, client));
+
+  // Runs next to the connection setup, so a valid user does not wait for it.
+  void validateToken(token, apiUrl).then((status) => {
+    if (status !== "invalid") return;
+    devLog(`${tag} invalid user token — closing`);
+    closeBoth(1008, "unauthorized");
+  });
 
   /** Record token usage for one voice model response (audio is the big cost). */
   function recordVoiceResponseUsage(response: { id?: string; status?: string; output?: any[]; usage?: RealtimeTokenUsage } | undefined): void {
