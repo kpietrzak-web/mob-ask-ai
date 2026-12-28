@@ -83,8 +83,8 @@ export const config = {
   greeting: {
     /** Cap on model output tokens per iteration (kept small — the greeting is short). */
     maxOutputTokens: Number(env("OPENAI_GREETING_MAX_OUTPUT_TOKENS", "700")),
-    /** Reasoning effort; "minimal" keeps cost down. Set to "" to omit the parameter. */
-    reasoningEffort: process.env.OPENAI_GREETING_REASONING_EFFORT ?? "minimal",
+    /** Reasoning effort; "low" keeps cost down, and gpt-5.5 rejects "minimal". Set to "" to omit the parameter. */
+    reasoningEffort: process.env.OPENAI_GREETING_REASONING_EFFORT ?? "low",
     /** Hard cap on agentic-loop iterations — bounds the number of model calls. */
     maxIterations: Number(env("OPENAI_GREETING_MAX_ITERATIONS", "4")),
     /** Maximum number of suggested actions returned to the app. */
